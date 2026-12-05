@@ -1,0 +1,78 @@
+# Temporary config generated from config_single_master.yaml
+# Standard CLI: lerobot-calibrate --config_path=/home/ilya/robocup-ros2/tools/lerobot_staff/tmp_single_master/lerobot_configs/calibrate_both_followers.yaml
+robot:
+  calibration_dir: null
+  cameras: {}
+  id: vla_follower
+  left_arm_config:
+    arm_id: vla_follower_left
+    base_pan_acceleration: 30
+    base_pan_d_coefficient: 32
+    base_pan_dead_zone: null
+    base_pan_i_coefficient: 0
+    base_pan_id: 7
+    base_pan_max_velocity: null
+    base_pan_name: base_pan
+    base_pan_p_coefficient: 12
+    calibrate_motors: null
+    cameras: {}
+    connect_sync_speed: 60.0
+    connect_sync_tolerance: 3.0
+    default_motor_model: sts3215
+    disable_torque_on_disconnect: true
+    disabled_motors: []
+    extra_motors: {}
+    full_turn_motors:
+    - wrist_roll
+    gripper_motors:
+    - gripper
+    include_base_pan: true
+    inverted_motors: []
+    lock_eeprom_after_calibrate: true
+    max_relative_target: null
+    motor_id_overrides: {}
+    motor_models: {}
+    num_read_retries: 2
+    pin_goal_on_connect: true
+    port: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5A7A015777-if00
+    position_d_coefficient: 32
+    position_i_coefficient: 0
+    position_p_coefficient: 16
+    use_degrees: true
+  right_arm_config:
+    arm_id: vla_follower_right
+    base_pan_acceleration: 30
+    base_pan_d_coefficient: 32
+    base_pan_dead_zone: null
+    base_pan_i_coefficient: 0
+    base_pan_id: 7
+    base_pan_max_velocity: null
+    base_pan_name: base_pan
+    base_pan_p_coefficient: 12
+    calibrate_motors: null
+    cameras: {}
+    connect_sync_speed: 60.0
+    connect_sync_tolerance: 3.0
+    default_motor_model: sts3215
+    disable_torque_on_disconnect: true
+    disabled_motors: []
+    extra_motors: {}
+    full_turn_motors:
+    - wrist_roll
+    gripper_motors:
+    - gripper
+    include_base_pan: true
+    inverted_motors: []
+    lock_eeprom_after_calibrate: true
+    max_relative_target: null
+    motor_id_overrides: {}
+    motor_models: {}
+    num_read_retries: 2
+    pin_goal_on_connect: true
+    port: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5B7B014664-if00
+    position_d_coefficient: 32
+    position_i_coefficient: 0
+    position_p_coefficient: 16
+    use_degrees: true
+  type: bi_extended_so101_follower
+teleop: null

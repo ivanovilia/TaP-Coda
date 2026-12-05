@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lerobot_robot_vla_arms"
+version = "0.1.0"
+description = "LeRobot plugin and bimanual 7-DOF SO-101 toolkit (2 arms + base_pan) for VLA_Bot / household_bot"
+requires-python = ">=3.10"
+dependencies = [
+    "pyyaml>=6.0",
+    "numpy>=1.24",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["lerobot_robot_vla_arms*"]

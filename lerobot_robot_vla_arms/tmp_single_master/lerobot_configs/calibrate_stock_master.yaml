@@ -1,0 +1,10 @@
+# Temporary config generated from config_single_master.yaml
+# Standard CLI: lerobot-calibrate --config_path=/home/ilya/robocup-ros2/tools/lerobot_staff/tmp_single_master/lerobot_configs/calibrate_stock_master.yaml
+robot: null
+teleop:
+  calibration_dir: null
+  id: my_leader
+  num_read_retries: 2
+  port: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5B7B009826-if00
+  type: so100_leader
+  use_degrees: true

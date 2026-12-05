@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vla-can-grasp"
+version = "0.1.0"
+description = "FSM-driven dataset recording with automatic grasp/lift detection for single-arm aluminum can grasping on VLA_Bot (SO-ARM100/SO-101 + LeRobot)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+vision = [
+    "opencv-python>=4.8",
+]
+
+[tool.setuptools.packages.find]
+include = ["vla_can_grasp*"]

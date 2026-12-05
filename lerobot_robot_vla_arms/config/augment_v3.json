@@ -1,0 +1,52 @@
+{
+  "brightness": {
+    "weight": 1.0,
+    "type": "ColorJitter",
+    "kwargs": {
+      "brightness": [
+        0.8,
+        1.2
+      ]
+    }
+  },
+  "contrast": {
+    "weight": 1.0,
+    "type": "ColorJitter",
+    "kwargs": {
+      "contrast": [
+        0.8,
+        1.2
+      ]
+    }
+  },
+  "saturation": {
+    "weight": 1.0,
+    "type": "ColorJitter",
+    "kwargs": {
+      "saturation": [
+        0.6,
+        1.4
+      ]
+    }
+  },
+  "hue": {
+    "weight": 0.5,
+    "type": "ColorJitter",
+    "kwargs": {
+      "hue": [
+        -0.03,
+        0.03
+      ]
+    }
+  },
+  "sharpness": {
+    "weight": 1.0,
+    "type": "SharpnessJitter",
+    "kwargs": {
+      "sharpness": [
+        0.5,
+        1.5
+      ]
+    }
+  }
+}

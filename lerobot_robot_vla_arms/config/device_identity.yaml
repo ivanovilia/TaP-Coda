@@ -1,0 +1,72 @@
+arms:
+  left_follower:
+    dev: /dev/ttyACM1
+    by_id: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5A7A015777-if00
+    by_path: /dev/serial/by-path/pci-0000:00:14.0-usb-0:5.2:1.0
+    vendor_id: 1a86
+    model_id: 55d3
+    serial: 5A7A015777
+    id_path: pci-0000:00:14.0-usb-0:5.2:1.0
+    stable_path: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5A7A015777-if00
+  right_follower:
+    dev: /dev/ttyACM0
+    by_id: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5B7B014664-if00
+    by_path: /dev/serial/by-path/pci-0000:00:14.0-usb-0:1.3:1.0
+    vendor_id: 1a86
+    model_id: 55d3
+    serial: 5B7B014664
+    id_path: pci-0000:00:14.0-usb-0:1.3:1.0
+    stable_path: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5B7B014664-if00
+  left_leader:
+    dev: /dev/ttyACM3
+    by_id: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5AA9017252-if00
+    by_path: /dev/serial/by-path/pci-0000:00:14.0-usb-0:1.2:1.0
+    vendor_id: 1a86
+    model_id: 55d3
+    serial: 5AA9017252
+    id_path: pci-0000:00:14.0-usb-0:1.2:1.0
+    vendor: 1a86
+    model: USB_Single_Serial
+    stable_path: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5AA9017252-if00
+  right_leader:
+    dev: /dev/ttyACM2
+    by_id: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5AAF270435-if00
+    by_path: /dev/serial/by-path/pci-0000:00:14.0-usb-0:2.2:1.0
+    vendor_id: 1a86
+    model_id: 55d3
+    serial: 5AAF270435
+    id_path: pci-0000:00:14.0-usb-0:2.2:1.0
+    vendor: 1a86
+    model: USB_Single_Serial
+    stable_path: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5AAF270435-if00
+cameras:
+  left_wrist:
+    dev: /dev/video2
+    by_id: /dev/v4l/by-id/usb-Arducam_Technology_Co.__Ltd._Arducam_OV2311_USB_Camera_UC621-video-index0
+    by_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:5.1:1.0-video-index0
+    name: 'Arducam OV2311 USB Camera: Ardu'
+    vendor_id: 0c45
+    model_id: '6366'
+    serial: UC621
+    id_path: pci-0000:00:14.0-usb-0:5.1:1.0
+    duplicate_identity: false
+    stable_path: /dev/v4l/by-id/usb-Arducam_Technology_Co.__Ltd._Arducam_OV2311_USB_Camera_UC621-video-index0
+  right_wrist:
+    dev: /dev/video5
+    by_id: /dev/v4l/by-id/usb-Global_Shutter_Camera_Global_Shutter_Camera_01.00.00-video-index0
+    by_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:1.1:1.0-video-index0
+    name: 'Global Shutter Camera: Global S'
+    vendor_id: 32e4
+    model_id: '0234'
+    serial: 01.00.00
+    id_path: pci-0000:00:14.0-usb-0:1.1:1.0
+    duplicate_identity: false
+    stable_path: /dev/v4l/by-id/usb-Global_Shutter_Camera_Global_Shutter_Camera_01.00.00-video-index0
+updated: '2026-11-22 18:24:28'
+realsense:
+  top:
+    serial: '231122072775'
+    name: RealSense D435
+    firmware: 5.16.0.1
+    usb_type: '2.1'
+    product_id: 0B07
