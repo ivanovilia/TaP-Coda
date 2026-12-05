@@ -1,0 +1,9 @@
+# Slow test mode for the swerve driver: it clamps every /cmd_vel source (teleop, scripts, Nav2).
+# Pair with nav_params:=.../household_navigation/config/nav2_slow.yaml.
+swerve_driver:
+  ros__parameters:
+    max_vel_lin: 0.16     # m/s  (default 0.5)
+    max_vel_ang: 0.45     # rad/s (default 1.0)
+    max_accel_lin: 0.30   # m/s^2 (default 0.6)
+    max_accel_ang: 0.75   # rad/s^2 (default 1.5)
+    max_decel_lin: 0.60   # m/s^2 (default 1.0)

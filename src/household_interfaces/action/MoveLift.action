@@ -1,0 +1,11 @@
+# Move the torso lift (lift_stepper_f411).
+# Either an absolute height in metres above the bottom limit switch, or a named preset.
+float32 height_m        # used when preset is empty
+string preset           # "bottom" | "top" | "park" | "" (use height_m)
+float32 max_speed       # steps/s, 0 = driver default
+---
+bool success
+string message
+float32 height_m
+---
+float32 height_m

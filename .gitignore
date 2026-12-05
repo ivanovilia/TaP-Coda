@@ -1,0 +1,12 @@
+build/
+install/
+log/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+*.engine
+*.trt
+*.plan
+.vscode/
+.DS_Store

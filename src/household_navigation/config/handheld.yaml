@@ -1,0 +1,25 @@
+# Bench test without the robot: the L2 is carried by hand (laptop + lidar only).
+# Layered on top of lidar.yaml (bridge, scan) and nav2_common.yaml (map_server, amcl, planner).
+lio_odom_bridge:
+  ros__parameters:
+    gravity_init: true             # level the base frame from the IMU (hold still 1 s at start)
+    gravity_init_s: 1.0
+    forward_axis: [0.0, 0.0, 1.0]  # L2 dome = forward, same as pcd_to_map --session
+    hold_height: 0.20              # m above the floor you hold the lidar (robot mount height)
+    publish_body_tf: true          # base_footprint -> lidar with the hand tilt: keeps /scan level
+    body_tf_child: unilidar_lidar  # frame_id of /unilidar/cloud
+    twist_filter_alpha: 0.3
+
+amcl:
+  ros__parameters:
+    # hand-carried motion is jerkier than a robot: a bit more motion noise, update more often
+    alpha1: 0.1
+    alpha2: 0.1
+    alpha3: 0.1
+    alpha4: 0.1
+    alpha5: 0.1
+    update_min_d: 0.05
+    update_min_a: 0.05
+    # start where the map recording started (map origin); otherwise use "2D Pose Estimate"
+    set_initial_pose: true
+    initial_pose: {x: 0.0, y: 0.0, z: 0.0, yaw: 0.0}

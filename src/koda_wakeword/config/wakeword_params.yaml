@@ -1,0 +1,14 @@
+koda_wakeword_node:
+  ros__parameters:
+    model_path: ""                  # Empty uses bundled share/koda_wakeword/models/koda.onnx
+    vosk_model_path: ""             # Empty uses bundled share/koda_wakeword/models/vosk-model-small-en-us-0.15
+    enable_asr: true                # Run offline English command recognition (Vosk) after "Koda" triggers
+    use_grammar: false              # Restrict Vosk vocabulary strictly to robot command phrases
+    command_timeout_sec: 5.0        # Max listening window for spoken command after wake word (seconds)
+    threshold: 0.5                  # Wake word activation threshold in [0.0, 1.0]
+    cooldown_sec: 2.0               # Minimum time between consecutive triggers (seconds)
+    sample_rate: 16000              # Audio sample rate expected by openWakeWord & Vosk (Hz)
+    chunk_size: 1280                # 80 ms frame at 16 kHz
+    use_microphone: true            # Capture directly from local microphone (sounddevice/pyaudio)
+    audio_device_index: -1          # -1 = system default input device
+    enable_speex_ns: false          # Enable SpeexDSP noise suppression if available

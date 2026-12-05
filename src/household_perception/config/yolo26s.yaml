@@ -1,0 +1,41 @@
+# Параметры продакшн-ноды yolo_detector (YOLO11m-seg FP16 + TensorRT / ONNX Runtime)
+# Поддерживает RTX 2070/4060 (8 GB) и Jetson Orin (4/8/16/32/64 GB) с автоподбором workspace_mb.
+
+yolo_detector:
+  ros__parameters:
+    # Пустая строка -> встроенные веса share/household_perception/weights/yolo11m_seg_6class_v5_aux_fp16.onnx
+    model_path: ""
+    # Пустая строка -> автокэш ~/.cache/household_perception/<model>_<gpu>_trt<ver>_fp16_ws<mb>mb.engine
+    engine_path: ""
+    cache_dir: ""
+
+    backend: auto              # tensorrt | onnxruntime | auto (TensorRT если установлен, иначе ONNX Runtime)
+    fp16: true
+    # 0 = автоподбор по свободной VRAM/памяти GPU:
+    #   <=4.5 GB -> 256 MiB | <=9 GB (RTX 2070 / Orin Nano 8 GB) -> 512 MiB | >9 GB -> 1024 MiB
+    workspace_mb: 0
+    device_id: 0
+
+    conf_threshold: 0.75
+    iou_threshold: 0.45
+    # Пустой список -> классы читаются из метаданных ONNX ({0: 'can', 1: 'bowl', 2: 'cup', 3: 'trash_bin', 4: 'sink', 5: 'other_vessel'})
+    class_names: [""]
+    # Вспомогательный 6-й класс-отсекатель: участвует в argmax, но исключается из выдачи, масок и расчётов
+    ignore_classes: ["other_vessel", "other_vessels"]
+
+    # Топики камеры робота (RealSense D435 по умолчанию, совпадает с record_rooms.sh)
+    image_topic: /camera/camera/color/image_raw
+    depth_topic: /camera/camera/aligned_depth_to_color/image_raw
+    camera_info_topic: /camera/camera/color/camera_info
+    image_reliability: best_effort
+
+    # Включите use_depth: true для публикации 3D-позиции цели в /perception/target_pose
+    use_depth: false
+    target_frame: base_footprint
+    min_depth_m: 0.15
+    max_depth_m: 6.0
+
+    # Ограничение частоты (снижайте до 10-15 Гц при параллельной работе с Nav2/VLA на малом VRAM)
+    max_fps: 20.0
+    # Аннотированное изображение рисуется и публикуется ТОЛЬКО если на /perception/debug_image есть подписчик
+    publish_debug_image: true

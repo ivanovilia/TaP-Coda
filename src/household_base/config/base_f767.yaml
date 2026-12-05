@@ -1,0 +1,21 @@
+# Overlay for swerve_base_f767. ROS order: FL, FR, RL, RR.
+swerve_driver:
+  ros__parameters:
+    port: /dev/serial/by-id/usb-STMicroelectronics_STM32_STLink_066DFF3932504E3043102625-if02
+    servo_feedback_tolerance_s: 0.5
+    # One missed DDSM reply no longer holds the base; five in a row (100 ms at 50 Hz) do.
+    # Needs firmware that polls every motor each cycle (7723dc2 or later).
+    ddsm_feedback_tolerance_s: 0.1
+    wheel_radius: 0.05
+    wheelbase: 0.26
+    track: 0.26
+    front_pair_odom: false
+    rate_hz: 50.0
+    v2_module_ids: [2, 1, 3, 4]
+    # +-100 deg gives a 20 deg hysteresis band around +-90 deg so wheels do not snap 180 deg
+    # when crossing sideways motion. Must match STEER_MAX_CDEG (10000) in swerve_base_f767.
+    steer_limit_deg: 100.0
+    drive_sign: [1, 1, 1, 1]  # F767 already compensates for motor mounting
+    # Firmware d21603e polls all four DDSM every cycle; 2026-11-29 floor test: <1 % invalid
+    # replies, never more than 2 in a row. sigma ~0.1 m/s.
+    odom_twist_variance: 0.01

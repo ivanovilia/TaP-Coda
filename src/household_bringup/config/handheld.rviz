@@ -1,0 +1,57 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Map
+      Name: Saved floor map
+      Enabled: true
+      Topic:
+        Value: /map
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/LaserScan
+      Name: Current L2 scan
+      Enabled: true
+      Style: Flat Squares
+      Size (m): 0.05
+      Color Transformer: FlatColor
+      Color: 240; 30; 60
+      Decay Time: 0
+      Topic:
+        Value: /scan
+        Reliability Policy: Best Effort
+    - Class: rviz_default_plugins/Axes
+      Name: Handheld position and heading
+      Enabled: true
+      Reference Frame: base_footprint
+      Length: 0.45
+      Radius: 0.04
+    - Class: rviz_default_plugins/Axes
+      Name: Lidar frame
+      Enabled: true
+      Reference Frame: unilidar_lidar
+      Length: 0.24
+      Radius: 0.02
+    - Class: rviz_default_plugins/MarkerArray
+      Name: POIs and mission
+      Enabled: true
+      Topic:
+        Value: /handheld/markers
+        Durability Policy: Transient Local
+  Global Options:
+    Fixed Frame: map
+    Background Color: 48; 48; 48
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/SetInitialPose
+      Topic:
+        Value: /initialpose
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Scale: 60
+Window Geometry:
+  Width: 1400
+  Height: 900

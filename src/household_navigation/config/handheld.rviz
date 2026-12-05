@@ -1,0 +1,99 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Tool Properties
+    Name: Tool Properties
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 1
+      Plane Cell Count: 20
+    - Class: rviz_default_plugins/Map
+      Name: Map
+      Enabled: true
+      Alpha: 0.8
+      Color Scheme: map
+      Topic:
+        Value: /map
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Lidar cloud
+      Enabled: true
+      Size (m): 0.02
+      Style: Points
+      Decay Time: 0
+      Color Transformer: AxisColor
+      Topic:
+        Value: /unilidar/cloud
+        Reliability Policy: Best Effort
+    - Class: rviz_default_plugins/LaserScan
+      Name: Scan (2D slice)
+      Enabled: true
+      Size (m): 0.05
+      Color Transformer: FlatColor
+      Color: 255; 40; 40
+      Topic:
+        Value: /scan
+        Reliability Policy: Best Effort
+    - Class: nav2_rviz_plugins/ParticleCloud
+      Name: AMCL particles
+      Enabled: true
+      Topic:
+        Value: /particle_cloud
+        Reliability Policy: Best Effort
+    - Class: rviz_default_plugins/PoseWithCovariance
+      Name: AMCL pose
+      Enabled: true
+      Topic:
+        Value: /amcl_pose
+    - Class: rviz_default_plugins/Path
+      Name: Trail (localised)
+      Enabled: true
+      Color: 60; 220; 60
+      Topic:
+        Value: /poi/trail
+    - Class: rviz_default_plugins/Path
+      Name: Planned path
+      Enabled: true
+      Color: 40; 120; 255
+      Line Style: Billboards
+      Line Width: 0.05
+      Topic:
+        Value: /poi/plan
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/MarkerArray
+      Name: POIs
+      Enabled: true
+      Topic:
+        Value: /poi/markers
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: true
+      Show Names: true
+      Marker Scale: 0.5
+  Global Options:
+    Fixed Frame: map
+    Background Color: 30; 30; 30
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/SetInitialPose
+      Topic:
+        Value: /initialpose
+    - Class: rviz_default_plugins/SetGoal
+      Topic:
+        Value: /goal_pose
+    - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Scale: 60
+Window Geometry:
+  Width: 1400
+  Height: 900

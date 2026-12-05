@@ -1,0 +1,5 @@
+# Named places in the map frame. Fill with:
+#   ros2 run household_navigation save_location <name>
+# (writes ~/household_maps/locations.yaml; this file is only the template)
+locations:
+  home: {x: 0.0, y: 0.0, yaw_deg: 0.0, frame: map}

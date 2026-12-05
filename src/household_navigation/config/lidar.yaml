@@ -1,0 +1,31 @@
+# Unitree L2 + Point-LIO glue.
+lio_odom_bridge:
+  ros__parameters:
+    input_topic: /aft_mapped_to_init   # Point-LIO odometry (pose of its IMU/body frame)
+    output_topic: /odom
+    odom_frame: odom
+    base_frame: base_footprint
+    body_frame: unilidar_imu           # must exist in TF (household_bringup publishes it)
+    T_base_body: [0.276708, -0.016507, 0.148017, 1.655885, 1.161021, 1.648870]  # fallback only
+    planar: true
+    publish_tf: true
+    twist_filter_alpha: 0.5
+    # Weak position weight in the F767 EKF (differential x/y only): while the L2 gyro reads ~0
+    # in slow turns, Point-LIO invents sideways motion. Offline replay of
+    # ~/nav_bags/20261129_1947_ekf_wheelyaw: 0.001 -> 11.5 cm false drift, 0.05 -> 3.2 cm.
+    pose_cov_xy: 0.05
+
+pointcloud_to_laserscan:
+  ros__parameters:
+    target_frame: base_footprint       # slice is taken in the base frame, so the tilt of the L2 does not matter
+    transform_tolerance: 0.05
+    min_height: 0.08                   # above floor: ignore floor returns
+    max_height: 1.60                   # TODO robot height
+    angle_min: -3.14159
+    angle_max: 3.14159
+    angle_increment: 0.0087            # 0.5 deg
+    scan_time: 0.1
+    range_min: 0.20
+    range_max: 15.0
+    use_inf: true
+    inf_epsilon: 1.0

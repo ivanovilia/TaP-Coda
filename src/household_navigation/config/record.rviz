@@ -1,0 +1,37 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Registered cloud
+      Enabled: true
+      Size (m): 0.03
+      Decay Time: 1000
+      Color Transformer: AxisColor
+      Topic:
+        Value: /cloud_registered
+        Reliability Policy: Best Effort
+    - Class: rviz_default_plugins/Odometry
+      Name: LIO path
+      Enabled: true
+      Keep: 2000
+      Shape:
+        Value: Axes
+      Topic:
+        Value: /aft_mapped_to_init
+        Reliability Policy: Best Effort
+  Global Options:
+    Fixed Frame: camera_init
+    Background Color: 30; 30; 30
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 15
+Window Geometry:
+  Width: 1300
+  Height: 850
