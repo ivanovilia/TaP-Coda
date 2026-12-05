@@ -1,0 +1,11 @@
+# Applied by navigation.launch.py when localization is off (mode:=slam_nav).
+# While mapping, the SLAM map covers only what the forward-facing L2 has seen, which often
+# excludes the robot's own cell ("start position is off the global costmap", 2026-11-30).
+# A rolling global costmap around the robot keeps planning possible; the static layer still
+# copies the growing SLAM map into it.
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      rolling_window: true
+      width: 10
+      height: 10

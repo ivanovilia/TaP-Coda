@@ -1,0 +1,159 @@
+# Phase 3-5 Table Cleaning & Manipulation Configuration for Jetson Orin
+table_planner:
+  graspable_classes: ["can", "cup", "bowl"]
+
+  # Trained ACT checkpoints on Jetson (~/outputs/...)
+  arm_policies:
+    right:
+      can: ~/outputs/can_right_v2
+      cup: ~/outputs/cup_right_v1
+      bowl: ~/outputs/bowl_right_v1
+    left:
+      # can: ~/outputs/can_left_v1  # disabled: right-arm can policy is more reliable
+      cup: ~/outputs/cup_left_v1
+      bowl: ~/outputs/bowl_left_v1
+
+  # Per-object carry poses recorded in ~/can_grasp_dataset/config/arm_{left,right}.yaml.
+  # infer_can_grasp.py falls back to TRANSPORT -> HOME if a specific pose isn't recorded yet.
+  carry_poses:
+    can: TRANSPORT_CAN
+    cup: TRANSPORT_CUP
+    bowl: TRANSPORT_BOWL
+
+  # Desired object Y coordinate in base_footprint (+left / -right) for each arm's ACT sweet spot
+  arm_sweet_spot_y:
+    left: 0.05
+    right: -0.05
+
+  max_strafe_m: 0.45
+  max_strafe_left_m: 0.45
+  max_strafe_right_m: 0.15
+  strafe_deadband_m: 0.04
+  # Guarantee post-strafe object Y is at least this far onto the chosen arm's side
+  # (right arm: y_after <= -0.01 m; left arm: y_after >= +0.01 m)
+  min_arm_side_y_m: 0.01
+
+  # Reachable table zone in base_footprint (metres)
+  reachable_x_min: 0.20
+  reachable_x_max: 1.40
+  reachable_y_abs_max: 0.85
+  reachable_z_min: 0.30
+  reachable_z_max: 1.35
+
+  min_score: 0.50
+  occlusion_horiz_overlap: 0.35
+  occlusion_depth_margin_m: 0.04
+  blacklist_radius_m: 0.08
+  min_frame_votes: 2
+
+# Default ACT+FSM execution parameters
+act_runner:
+  can_grasp_dir: ~/can_grasp_dataset
+  num_steps: 30
+  hz_rate: 30
+  max_s: 8.0
+  max_retries: 3
+  device: cuda
+  save_log: false  # skip per-tick ACT CSV logging during mission for faster runs
+  # Per-(arm, object) overrides tuned on Jetson hardware
+  policy_overrides:
+    right:
+      can:
+        num_steps: 60
+        hz_rate: 30
+      cup:
+        num_steps: 100
+        hz_rate: 30
+      bowl:
+        num_steps: 100
+        hz_rate: 30
+    left:
+      can:
+        num_steps: 50
+        hz_rate: 40
+      cup:
+        num_steps: 100
+        hz_rate: 30
+      bowl:
+        num_steps: 100
+        hz_rate: 30
+
+# Phase 4: 7-DOF SO-101 arm kinematics in base_footprint (metres)
+kinematics:
+  base_link_xyz: [0.16, 0.0, 0.55]
+  tip_offset_x_m: 0.135
+  preferred_base_pan_deg:
+    right: 34.0
+    left: -33.0
+  # Fine-tuning zero offsets (deg) if real-robot tape test shows a constant bias
+  zero_offsets_deg:
+    right: {base_pan: 0.0, shoulder_pan: 0.0, shoulder_lift: 0.0, elbow_flex: 0.0, wrist_flex: 0.0, wrist_roll: 0.0}
+    left:  {base_pan: 0.0, shoulder_pan: 0.0, shoulder_lift: 0.0, elbow_flex: 0.0, wrist_flex: 0.0, wrist_roll: 0.0}
+
+# Phase 4: trash_bin & sink drop-off (recorded trajectories + optional YOLO/IK)
+dropoff:
+  # "trajectory" uses hand-taught config/trajectories/<name>.json (recommended while YOLO bin/sink is retraining)
+  # "ik" uses YOLO11m-seg + D435 rim depth + 7-DOF SO-101 IK
+  # "auto" uses saved trajectory if present, else falls back to YOLO+IK
+  mode: trajectory
+  trajectories:
+    trash_bin:
+      right: bin_right
+      left: bin_left
+    sink:
+      right: sink_right
+      left: sink_left
+  min_score: 0.40
+  sink_conf_threshold: 0.47  # applied ONLY during sink detection stage
+  bin_conf_threshold: null   # null = use default YOLO conf (0.75)
+  min_frame_votes: 2
+  bin_inward_x_m: 0.09       # shift inward from front bin rim into opening
+  sink_inward_x_m: 0.05      # shift inward from front sink rim over basin
+  detect_x_min_m: 0.25
+  detect_x_max_m: 1.60
+  detect_y_abs_max_m: 0.90
+  detect_z_min_m: 0.15
+  detect_z_max_m: 1.30
+  arm_sweet_spot_y:
+    left: 0.16
+    right: -0.16
+  max_strafe_m: 0.45
+  max_strafe_left_m: 0.45
+  max_strafe_right_m: 0.15
+  strafe_deadband_m: 0.04
+  reach_x_min_m: 0.32
+  reach_x_max_m: 0.68
+  reach_clamp_margin_m: 0.08
+  bin_drop_clearance_m: 0.14
+  bin_min_drop_z_m: 0.62
+  sink_hover_clearance_m: 0.14
+  sink_release_clearance_m: 0.02
+  sink_min_release_z_m: 0.62
+  grip_open_pos: 60.0
+
+# Phase 5: full autonomous clean_kitchen_table mission defaults
+mission:
+  locations_file: ~/household_maps/locations.yaml
+  home_poi: home
+  table_poi: kitchen_table
+  drop_pois:
+    trash_bin: trash_bin
+    sink: sink
+  max_objects: 10
+  two_hand_carry: true
+  empty_confirm_scans: 2
+  max_consecutive_failures: 3
+  nav_timeout_s: 120.0
+  fine_dock_clearance_m: 0.10
+  scan_frames: 4
+  strafe_enabled: true
+  # Fast static gripper VERIFYING_HOLD (~0.45s) runs inside ACT+FSM; optional visual table re-check below:
+  verify_pick_after_grasp: false
+  verify_pick_frames: 2
+  verify_pick_radius_xy_m: 0.08
+  verify_pick_radius_z_m: 0.09
+  search_strafe_step_m: 0.18
+  search_strafe_max_steps: 4
+  table_backup_m: 0.10  # back up 10 cm from kitchen_table before navigating away
+  # Uses v6 TRT engine automatically when present on Jetson (falls back to bundled v5 ONNX otherwise)
+  yolo_model: ~/TaP-Coda/ros2_ws/src/household_perception/weights/yolo11m_seg_6class_v6_aux_fp16.onnx

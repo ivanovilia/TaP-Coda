@@ -1,0 +1,81 @@
+{
+  "name": "bin_left",
+  "arm": "left",
+  "waypoints": [
+    {
+      "name": "carry_1",
+      "pose": {
+        "base_pan.pos": -31.78,
+        "shoulder_pan.pos": 0.0,
+        "shoulder_lift.pos": -57.099,
+        "elbow_flex.pos": 22.286,
+        "wrist_flex.pos": 28.088,
+        "wrist_roll.pos": 10.418,
+        "gripper.pos": 7.361
+      },
+      "speed_mode": "carry",
+      "keep_vertical": false,
+      "pause_s": 0.1
+    },
+    {
+      "name": "arrive_release",
+      "pose": {
+        "base_pan.pos": -32.22,
+        "shoulder_pan.pos": -9.319,
+        "shoulder_lift.pos": -5.319,
+        "elbow_flex.pos": 27.56,
+        "wrist_flex.pos": 23.341,
+        "wrist_roll.pos": 10.418,
+        "gripper.pos": 7.427
+      },
+      "speed_mode": "carry",
+      "keep_vertical": false,
+      "pause_s": 0.15
+    },
+    {
+      "name": "release_open",
+      "pose": {
+        "base_pan.pos": -32.22,
+        "shoulder_pan.pos": -9.319,
+        "shoulder_lift.pos": -5.319,
+        "elbow_flex.pos": 27.56,
+        "wrist_flex.pos": 23.341,
+        "wrist_roll.pos": 10.418,
+        "gripper.pos": 60.0
+      },
+      "speed_mode": "carry",
+      "keep_vertical": false,
+      "pause_s": 0.45
+    },
+    {
+      "name": "retract_1",
+      "pose": {
+        "base_pan.pos": -31.604,
+        "shoulder_pan.pos": -7.121,
+        "shoulder_lift.pos": -42.154,
+        "elbow_flex.pos": 24.396,
+        "wrist_flex.pos": 24.132,
+        "wrist_roll.pos": 10.418,
+        "gripper.pos": 60.0
+      },
+      "speed_mode": "empty",
+      "keep_vertical": false,
+      "pause_s": 0.0
+    },
+    {
+      "name": "return_home",
+      "pose": {
+        "base_pan.pos": -33.626,
+        "shoulder_pan.pos": -10.11,
+        "shoulder_lift.pos": -104.4,
+        "elbow_flex.pos": 27.736,
+        "wrist_flex.pos": 99.824,
+        "wrist_roll.pos": -0.396,
+        "gripper.pos": 0.0
+      },
+      "speed_mode": "empty",
+      "keep_vertical": false,
+      "pause_s": 0.0
+    }
+  ]
+}

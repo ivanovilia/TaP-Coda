@@ -1,0 +1,197 @@
+motor_defaults:
+  include_base_pan: true
+  base_pan_name: base_pan
+  base_pan_id: 7
+  default_motor_model: sts3215
+  motor_id_overrides: {}
+  extra_motors: {}
+  disabled_motors: []
+  motor_models: {}
+  gripper_motors:
+  - gripper
+  full_turn_motors:
+  - wrist_roll
+  inverted_motors: []
+  position_p_coefficient: 16
+  position_i_coefficient: 0
+  position_d_coefficient: 32
+  base_pan_p_coefficient: 12
+  base_pan_i_coefficient: 0
+  base_pan_d_coefficient: 32
+  base_pan_acceleration: 30
+  base_pan_max_velocity: null
+  base_pan_dead_zone: null
+  num_read_retries: 2
+  connect_sync_speed: 60.0
+  connect_sync_tolerance: 3.0
+devices:
+  bimanual_follower_id: vla_follower
+  bimanual_leader_id: vla_leader
+  use_degrees: true
+  calibration_dir: ~/.cache/huggingface/lerobot/calibration
+  left_follower:
+    port: /dev/vla_bot/left_follower
+    id: vla_follower_left
+    inverted_motors: []
+  right_follower:
+    port: /dev/vla_bot/right_follower
+    id: vla_follower_right
+    inverted_motors: []
+  left_leader:
+    port: /dev/vla_bot/left_leader
+    id: vla_leader_left
+    inverted_motors: []
+  right_leader:
+    port: /dev/vla_bot/right_leader
+    id: vla_leader_right
+    inverted_motors: []
+cameras:
+  lock_script: scripts/lock_cameras.sh
+  feeds:
+    top:
+      enabled: true
+      backend: realsense
+      attach_to: top
+      path_or_serial: '231122072775'
+      model: RealSense D435
+      width: 640
+      height: 480
+      fps: 30
+      fourcc: null
+      warmup_s: 2
+      rotation: 0
+      use_depth: false
+      exposure: null
+      gain: null
+      white_balance: null
+    left_wrist:
+      enabled: true
+      backend: opencv
+      attach_to: left
+      path_or_serial: /dev/vla_bot/cam_left_wrist
+      width: 640
+      height: 480
+      fps: 30
+      fourcc: MJPG
+      warmup_s: 3
+      rotation: 0
+      model: 'Arducam OV2311 USB Camera: Ardu'
+    right_wrist:
+      auto_exposure: true
+      enabled: true
+      backend: opencv
+      attach_to: right
+      path_or_serial: /dev/vla_bot/cam_right_wrist
+      width: 640
+      height: 480
+      fps: 30
+      fourcc: MJPG
+      warmup_s: 3
+      rotation: 0
+      model: 'Global Shutter Camera: Global S'
+control:
+  fps: 30
+  sync_speed: 30.0
+  sync_tolerance: 3.0
+safety:
+  teleop_rate_limit: false
+  rate_limit: true
+  max_velocity:
+    base_pan: 5.0
+    shoulder_pan: 8.0
+    shoulder_lift: 8.0
+    elbow_flex: 8.0
+    wrist_flex: 8.0
+    wrist_roll: 8.0
+    gripper: 15.0
+  max_accel:
+    base_pan: 3.5
+    shoulder_pan: 6.0
+    shoulder_lift: 6.0
+    elbow_flex: 6.0
+    wrist_flex: 6.0
+    wrist_roll: 6.0
+    gripper: 12.0
+  watchdog_ticks: 5
+limits:
+  units: degrees
+  seeded: '2026-11-22'
+  sources:
+    left_follower: /home/ilya/.cache/huggingface/lerobot/calibration/robots/extended_so101_follower/vla_follower_left.json
+    right_follower: /home/ilya/.cache/huggingface/lerobot/calibration/robots/extended_so101_follower/vla_follower_right.json
+  joints:
+    left_base_pan:
+    - -48.714
+    - 48.714
+    base_pan:
+    - -48.714
+    - 48.714
+    left_shoulder_pan:
+    - -118.945
+    - 118.945
+    shoulder_pan:
+    - -118.945
+    - 118.945
+    left_shoulder_lift:
+    - -104.396
+    - 104.396
+    shoulder_lift:
+    - -104.396
+    - 104.396
+    left_elbow_flex:
+    - -97.275
+    - 97.275
+    elbow_flex:
+    - -97.275
+    - 97.275
+    left_wrist_flex:
+    - -103.341
+    - 103.341
+    wrist_flex:
+    - -103.341
+    - 103.341
+    left_wrist_roll:
+    - -180.0
+    - 180.0
+    wrist_roll:
+    - -180.0
+    - 180.0
+    left_gripper:
+    - 0.0
+    - 100.0
+    gripper:
+    - 0.0
+    - 100.0
+    right_base_pan:
+    - -50.692
+    - 50.692
+    right_shoulder_pan:
+    - -119.692
+    - 119.692
+    right_shoulder_lift:
+    - -105.319
+    - 105.319
+    right_elbow_flex:
+    - -97.055
+    - 97.055
+    right_wrist_flex:
+    - -102.637
+    - 102.637
+    right_wrist_roll:
+    - -180.0
+    - 180.0
+    right_gripper:
+    - 0.0
+    - 100.0
+dataset:
+  repo_id: local/vla_bimanual_tasks
+  root: ~/datasets/vla_bimanual_tasks
+  single_task: Manipulate the object with both arms
+  fps: 30
+  episode_time_s: 45
+  reset_time_s: 15
+  num_episodes: 30
+  push_to_hub: false
+policy:
+  path: ~/outputs/act_vla_bimanual/checkpoints/last/pretrained_model
+  device: cuda

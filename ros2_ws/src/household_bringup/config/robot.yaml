@@ -1,0 +1,13 @@
+# Mounting of the navigation sensors and the torso on the chassis.
+# base_footprint = centre of the swerve chassis, on the floor, x forward.
+# TODO measure every value marked TODO with a tape on the real robot.
+mounts:
+  # base_footprint -> base_link (the URDF torso root). The lift moves it in z.
+  base_link: {x: 0.16, y: 0.0, z: 0.55, roll: 0.0, pitch: 0.0, yaw: 0.0}     # TODO
+  # Static IMU gravity sets tilt. The dome (+z) projects forward in the chassis plane.
+  # Floor-plane fit gives the frame origin height. Housing clearance is 0.05 m.
+  unilidar_lidar: {x: 0.27, y: 0.0, z: 0.147, roll: 94.875, pitch: 66.522, yaw: 94.473}  # TODO verify x/y
+  # Unitree L2 factory IMU origin expressed in the parallel lidar frame (metres).
+  unilidar_imu: {x: -0.007698, y: -0.014655, z: 0.00667, roll: 0.0, pitch: 0.0, yaw: 0.0}
+  # Top RealSense D435: 10 cm behind lidar mount (0.27 - 0.10), 108 cm above floor, pitched 16 deg downward.
+  camera_link: {x: 0.17, y: 0.0, z: 1.08, roll: 0.0, pitch: 16.0, yaw: 0.0}

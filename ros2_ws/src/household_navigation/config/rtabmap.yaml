@@ -1,0 +1,101 @@
+# RTAB-Map RGB-D + 2D LiDAR SLAM / Localization configuration for the F767 swerve robot.
+#
+# Uses the proven EKF /odom (wheel + Point-LIO + optional visual_yaw) as odometry input
+# and fuses top RealSense D435 RGB-D + Unitree L2 /scan for loop closure, relocalization,
+# 3D mapping, and Nav2-compatible 2D /map output.
+#
+# Robot-hand / arm exclusion uses 3 independent layers:
+#   1. ROI crop (bottom 25% of RGB/depth ignored for BoW vocabulary, registration, and grid)
+#   2. Depth mask (invalid/0-depth blind zone + everything < 0.80 m from top camera ignored)
+#   3. 3D footprint filter + /scan-only default 2D grid (0.12-0.60 m height band below arms)
+
+/rtabmap/rgbd_sync:
+  ros__parameters:
+    approx_sync: true
+    approx_sync_max_interval: 0.05
+    topic_queue_size: 10
+    sync_queue_size: 20
+    qos: 1
+    qos_camera_info: 1
+
+/rtabmap/rtabmap:
+  ros__parameters:
+    frame_id: base_footprint
+    map_frame_id: map
+    odom_frame_id: odom
+    publish_tf: true
+    subscribe_depth: false
+    subscribe_rgb: false
+    subscribe_rgbd: true
+    subscribe_stereo: false
+    subscribe_scan: true
+    subscribe_scan_cloud: false
+    subscribe_odom_info: false
+    approx_sync: true
+    approx_sync_max_interval: 0.15
+    topic_queue_size: 10
+    sync_queue_size: 20
+    wait_for_transform: 0.5
+    odom_sensor_sync: false
+    qos_image: 2
+    qos_scan: 2
+    qos_odom: 2
+    qos_camera_info: 2
+
+    # --- Core RTAB-Map parameters (all strings as required by rtabmap_ros) ---
+    Rtabmap/DetectionRate: "1.0"
+    Rtabmap/TimeThr: "0"
+    Mem/RehearsalSimilarity: "0.30"
+    Mem/NotLinkedNodesKept: "false"
+
+    # Planar 2D swerve robot + visual-assisted LiDAR ICP registration
+    Reg/Force3DoF: "true"
+    RGBD/ForceOdom3DoF: "true"
+    Reg/Strategy: "2"                  # 0=Vis, 1=Icp, 2=Vis+Icp (visual reloc + lidar ICP refine)
+    RGBD/NeighborLinkRefining: "true"
+    RGBD/ProximityBySpace: "true"
+    RGBD/ProximityMaxGraphDepth: "0"
+    RGBD/ProximityPathMaxNeighbors: "10"
+    RGBD/AngularUpdate: "0.05"
+    RGBD/LinearUpdate: "0.05"
+    RGBD/OptimizeFromGraphEnd: "false"
+    RGBD/OptimizeMaxError: "3.0"
+    RGBD/LoopClosureReextractFeatures: "true"
+
+    # ICP parameters for Unitree L2 2D /scan
+    Icp/VoxelSize: "0.05"
+    Icp/MaxCorrespondenceDistance: "0.15"
+    Icp/CorrespondenceRatio: "0.20"
+    Icp/Iterations: "30"
+    Icp/Epsilon: "0.001"
+    Icp/PointToPlane: "false"
+
+    # --- 3-layer robot-arm / hand exclusion ---
+    # Layer 1: Ignore bottom 25% of D435 image (left right top bottom)
+    Kp/RoiRatios: "0.0 0.0 0.0 0.25"
+    Vis/RoiRatios: "0.0 0.0 0.0 0.25"
+    Grid/DepthRoiRatios: "0.0 0.0 0.0 0.25"
+
+    # Layer 2: Depth mask + minimum range (rejects hands even if raised into upper FOV)
+    Mem/DepthAsMask: "true"
+    Vis/DepthAsMask: "true"
+    Kp/MinDepth: "0.80"
+    Vis/MinDepth: "0.80"
+    Kp/MaxDepth: "6.0"
+    Vis/MaxDepth: "6.0"
+    Vis/MinInliers: "15"
+    Grid/RangeMin: "0.80"
+
+    # Layer 3: Footprint filter & 2D occupancy grid for Nav2
+    Grid/Sensor: "0"                   # 0=laser /scan (0.12-0.60m), 1=depth, 2=both
+    Grid/3D: "false"
+    Grid/CellSize: "0.05"
+    Grid/RangeMax: "10.0"
+    Grid/FootprintLength: "0.70"
+    Grid/FootprintWidth: "0.65"
+    Grid/FootprintHeight: "1.20"
+    Grid/MinGroundHeight: "-0.10"
+    Grid/MaxGroundHeight: "0.08"
+    Grid/MaxObstacleHeight: "1.60"
+    Grid/NoiseFilteringRadius: "0.10"
+    Grid/NoiseFilteringMinNeighbors: "5"

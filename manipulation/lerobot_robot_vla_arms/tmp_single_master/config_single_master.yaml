@@ -1,0 +1,60 @@
+use_degrees: true
+calibration_dir: ~/.cache/huggingface/lerobot/calibration
+master:
+  port: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5B7B009826-if00
+  id: my_leader
+  num_read_retries: 2
+followers:
+  common:
+    include_base_pan: true
+    base_pan_name: base_pan
+    base_pan_id: 7
+    position_p_coefficient: 16
+    position_i_coefficient: 0
+    position_d_coefficient: 32
+    base_pan_p_coefficient: 12
+    base_pan_i_coefficient: 0
+    base_pan_d_coefficient: 32
+    base_pan_acceleration: 30
+    base_pan_max_velocity: null
+    base_pan_dead_zone: null
+    full_turn_motors:
+    - wrist_roll
+  left:
+    port: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5A7A015777-if00
+    id: vla_follower_left
+    inverted_motors: []
+    invert_base_from_master: false
+    base_pan_scale: 1.0
+    base_pan_offset_deg: 0.0
+    lock_shoulder_pan: hold
+  right:
+    port: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5B7B014664-if00
+    id: vla_follower_right
+    inverted_motors: []
+    invert_base_from_master: false
+    base_pan_scale: 1.0
+    base_pan_offset_deg: 0.0
+    lock_shoulder_pan: hold
+control:
+  fps: 30
+  sync_speed: 30.0
+  sync_tolerance: 3.0
+safety:
+  max_velocity:
+    base_pan: 5.0
+    shoulder_pan: 6.0
+    shoulder_lift: 8.0
+    elbow_flex: 8.0
+    wrist_flex: 8.0
+    wrist_roll: 8.0
+    gripper: 15.0
+  max_accel:
+    base_pan: 3.5
+    shoulder_pan: 4.0
+    shoulder_lift: 6.0
+    elbow_flex: 6.0
+    wrist_flex: 6.0
+    wrist_roll: 6.0
+    gripper: 12.0
+  watchdog_ticks: 5

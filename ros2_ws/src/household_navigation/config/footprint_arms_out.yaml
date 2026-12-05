@@ -1,0 +1,11 @@
+# Arms extended: front of the robot 0.50 m from the swerve centre (base_footprint).
+# Use with:  nav_params:=$(ros2 pkg prefix household_navigation)/share/household_navigation/config/footprint_arms_out.yaml
+# (several override files can be given comma-separated).
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      footprint: "[[0.50, 0.21], [0.50, -0.21], [-0.20, -0.21], [-0.20, 0.21]]"
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      footprint: "[[0.50, 0.21], [0.50, -0.21], [-0.20, -0.21], [-0.20, 0.21]]"

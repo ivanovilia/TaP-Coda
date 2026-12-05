@@ -1,0 +1,10 @@
+# Move one or both arms to a recorded joint pose (e.g. HOME, CARRY, HANDOVER).
+# Served by the arm stack; the mission BT is only a client.
+string pose_name
+string arm              # "left" | "right" | "both"
+float32 speed_scale     # 0..1, 0 = default
+---
+bool success
+string message
+---
+float32 progress        # 0..1

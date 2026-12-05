@@ -1,0 +1,14 @@
+mission_bt:
+  ros__parameters:
+    locations_file: ~/household_maps/locations.yaml
+    tick_hz: 10.0
+    operator_place: operator      # "come here" / deliveries go here until person tracking exists
+    home_place: home
+    free_text_to_policy: true     # unknown commands are sent to the VLA policy as language tasks
+    preempt_on_new_task: true
+    require_grip: false           # true once the arm stack publishes arm/grip_state
+    max_attempts: 3
+    policy_timeout_s: 90.0
+    move_timeout_s: 15.0
+    handover_timeout_s: 20.0
+    server_wait_s: 2.0

@@ -1,0 +1,61 @@
+# Configuration for RealSense D435 top camera + YOLO dynamic masking + visual yaw odometry.
+
+yolo_detector:
+  ros__parameters:
+    color_topic: /camera/color/image_raw
+    depth_topic: /camera/aligned_depth_to_color/image_raw
+    camera_info_topic: /camera/color/camera_info
+    detections_topic: /yolo/detections
+    debug_image_topic: /yolo/debug_image
+    model: yolo11n.pt
+    device: auto          # auto -> GPU ("0") when CUDA is available, else cpu
+    conf: 0.35
+    imgsz: 640
+    max_hz: 12.0          # keeps GPU/CPU headroom while masking 30 Hz optical flow cleanly
+    classes_filter: [""]  # [""] = publish all COCO classes (person, cup, bottle, bowl, ...)
+    publish_debug_image: true
+
+visual_yaw_odom:
+  ros__parameters:
+    color_topic: /camera/color/image_raw
+    depth_topic: /camera/aligned_depth_to_color/image_raw
+    camera_info_topic: /camera/color/camera_info
+    detections_topic: /yolo/detections
+    odom_topic: /visual_odom
+    imu_topic: /visual_yaw/imu
+    debug_image_topic: /visual_yaw/debug_image
+
+    odom_frame: odom
+    base_frame: base_footprint
+    use_tf: true
+    # Fallback mounting angles (deg) if camera TF is not yet published in robot.yaml.
+    # Top RealSense D435: z=1.08 m, x=0.17 m (10 cm behind L2), pitched 16 deg downward.
+    camera_roll_deg: 0.0
+    camera_pitch_deg: 16.0
+    camera_yaw_deg: 0.0
+
+    # Optical flow + depth RANSAC parameters
+    scale: 0.5                 # 640x480 -> 320x240 (~2-3 ms/frame on CPU)
+    max_features: 160
+    min_depth_m: 0.70          # excludes robot's own arms & chassis close to camera
+    max_depth_m: 6.0
+    bottom_mask_ratio: 0.25    # mask bottom 25% of frame (SO-101 arms)
+    top_mask_ratio: 0.0
+    bbox_pad_px: 20            # safety margin around YOLO dynamic bounding boxes
+    inlier_thresh_m: 0.04
+    max_dz_m: 0.08
+    min_inliers: 15
+    max_wz_rad_s: 3.0
+    max_v_m_s: 2.0
+    max_sync_slop_s: 0.06
+
+    # Dynamic classes excluded from optical flow via YOLO detections
+    dynamic_classes: ["person", "dog", "cat", "bicycle", "motorcycle"]
+    min_detection_score: 0.30
+    mask_ttl_s: 0.50
+
+    # Output covariance (auto-scaled up when inliers drop or RMSE increases)
+    base_wz_variance: 0.008
+    base_vxy_variance: 0.04
+    twist_alpha: 0.6
+    publish_debug_image: true

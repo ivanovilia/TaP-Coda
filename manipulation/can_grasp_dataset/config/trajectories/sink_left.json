@@ -1,0 +1,96 @@
+{
+  "name": "sink_left",
+  "arm": "left",
+  "waypoints": [
+    {
+      "name": "carry_1",
+      "pose": {
+        "base_pan.pos": -33.187,
+        "shoulder_pan.pos": 10.374,
+        "shoulder_lift.pos": -54.989,
+        "elbow_flex.pos": 3.473,
+        "wrist_flex.pos": 32.044,
+        "wrist_roll.pos": -0.132,
+        "gripper.pos": 0.928
+      },
+      "speed_mode": "carry",
+      "keep_vertical": false,
+      "pause_s": 0.1
+    },
+    {
+      "name": "carry_2",
+      "pose": {
+        "base_pan.pos": -33.011,
+        "shoulder_pan.pos": 27.516,
+        "shoulder_lift.pos": 0.835,
+        "elbow_flex.pos": -45.143,
+        "wrist_flex.pos": 28.44,
+        "wrist_roll.pos": -0.571,
+        "gripper.pos": 0.928
+      },
+      "speed_mode": "carry",
+      "keep_vertical": false,
+      "pause_s": 0.1
+    },
+    {
+      "name": "arrive_release",
+      "pose": {
+        "base_pan.pos": -33.011,
+        "shoulder_pan.pos": 20.132,
+        "shoulder_lift.pos": 12.703,
+        "elbow_flex.pos": -53.582,
+        "wrist_flex.pos": 28.44,
+        "wrist_roll.pos": -0.044,
+        "gripper.pos": 0.928
+      },
+      "speed_mode": "carry",
+      "keep_vertical": false,
+      "pause_s": 0.15
+    },
+    {
+      "name": "release_open",
+      "pose": {
+        "base_pan.pos": -33.011,
+        "shoulder_pan.pos": 20.132,
+        "shoulder_lift.pos": 12.703,
+        "elbow_flex.pos": -53.582,
+        "wrist_flex.pos": 28.44,
+        "wrist_roll.pos": -0.044,
+        "gripper.pos": 60.0
+      },
+      "speed_mode": "carry",
+      "keep_vertical": false,
+      "pause_s": 0.45
+    },
+    {
+      "name": "retract_1",
+      "pose": {
+        "base_pan.pos": -33.187,
+        "shoulder_pan.pos": 20.308,
+        "shoulder_lift.pos": -25.538,
+        "elbow_flex.pos": -54.022,
+        "wrist_flex.pos": 57.538,
+        "wrist_roll.pos": -0.132,
+        "gripper.pos": 60.0
+      },
+      "speed_mode": "empty",
+      "keep_vertical": false,
+      "pause_s": 0.0
+    },
+    {
+      "name": "return_home",
+      "pose": {
+        "base_pan.pos": -33.626,
+        "shoulder_pan.pos": -10.11,
+        "shoulder_lift.pos": -104.4,
+        "elbow_flex.pos": 27.736,
+        "wrist_flex.pos": 99.824,
+        "wrist_roll.pos": -0.396,
+        "gripper.pos": 0.0
+      },
+      "speed_mode": "empty",
+      "keep_vertical": false,
+      "pause_s": 0.0
+    }
+  ]
+}
