@@ -1,0 +1,63 @@
+# --- OS & Editors ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# --- Python / Jupyter / Wakeword ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+dist/
+
+# --- ROS 2 Workspace ---
+build/
+install/
+log/
+
+# --- STM32CubeIDE / Firmware ---
+.metadata/
+**/Debug/
+**/Release/
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.list
+*.map
+
+# --- КОМПАС-3D / CAD / Blender ---
+*.bak
+*.log
+*.lck
+~$*
+*.blend1
+*.blend2
+
+# --- MATLAB / Simulink ---
+**/slprj/
+*.asv
+*.autosave
+*.mex*
+*.slxc
+
+# --- Temporary / Archives ---
+*.tmp
+*.temp
+*.rar
+*.zip
+*.7z

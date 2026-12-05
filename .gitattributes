@@ -1,0 +1,26 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.xml text eol=lf
+*.md text eol=lf
+*.cfg text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+*.stl binary
+*.onnx binary
+*.fst binary
+*.mdl binary
+*.ie binary
+*.dubm binary
+*.mat binary
+*.wav binary
+*.png binary
+*.jpg binary
+*.pgm binary
+*.xlsx binary
