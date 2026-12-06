@@ -1,77 +1,71 @@
-# `robocup-lerobot` — 2× 7-DOF LeRobot для `VLA_Bot` (`household_bot`)
+# `lerobot_robot_vla_arms` — Dual 7-DOF Extended SO-101 Plugin for LeRobot
 
-Чистый LeRobot-плагин (`lerobot_robot_vla_arms`) и набор скриптов для калибровки, генерации стандартных конфигов `draccus`, безопасного телеопа, записи датасетов и обучения политик (**ACT**, **SmolVLA**) для двурукого робота **VLA_Bot** (2 манипулятора SO-101 + дополнительная степень подвижности `base_pan` на сервоприводе Feetech STS3215 с `ID = 7` в основании каждой руки, итого **7 DOF на руку / 14 DOF на обе руки**).
+LeRobot plugin (`lerobot_robot_vla_arms`) and helper scripts for calibrating, generating `draccus` configs, running safe teleoperation, recording datasets, and training **ACT** / **SmolVLA** policies for **Koda** (`VLA_Bot`, dual Extended SO-101 arms: 6 stock SO-101 joints + `base_pan` azimuthal joint on Feetech STS3215 `ID = 7`, totaling **7 DOF per arm / 14 DOF bimanual**).
 
 ---
 
-## Зарегистрированные типы в стандартном LeRobot (`0.6.2`)
+## Registered LeRobot Types (`0.6.2+`)
 
-После `./install.sh` пакет устанавливается в Conda-окружение `lerobot` в editable-режиме и автоматически подхватывается `register_third_party_plugins()` во **всех** стандартных утилитах (`lerobot-calibrate`, `lerobot-teleoperate`, `lerobot-record`, `lerobot-train`, `lerobot-rollout`, `lerobot-setup-motors`):
+After `./install.sh`, the package is installed editable in the `lerobot` conda environment and auto-discovered via `register_third_party_plugins()` across all standard LeRobot CLIs (`lerobot-calibrate`, `lerobot-teleoperate`, `lerobot-record`, `lerobot-train`, `lerobot-rollout`, `lerobot-setup-motors`):
 
-| Тип (`--robot.type` / `--teleop.type`) | Назначение | Суставы по умолчанию |
+| Type (`--robot.type` / `--teleop.type`) | Role | Default Joints |
 | :--- | :--- | :--- |
-| `extended_so101_follower` | Одиночная 7-DOF рука-фолловер (12 В) | `base_pan` (7), `shoulder_pan` (1) .. `gripper` (6) |
-| `extended_so101_leader` | Одиночная 7-DOF рука-лидер (5 В) | `base_pan` (7), `shoulder_pan` (1) .. `gripper` (6) |
-| `bi_extended_so101_follower` | Двурукий 14-DOF фолловер (`left_*` + `right_*`) | `left_base_pan` .. `right_gripper` (14 DOF) |
-| `bi_extended_so101_leader` | Двурукий 14-DOF лидер (`left_*` + `right_*`) | `left_base_pan` .. `right_gripper` (14 DOF) |
+| `extended_so101_follower` | Single 7-DOF follower arm (12 V) | `base_pan` (7), `shoulder_pan` (1) .. `gripper` (6) |
+| `extended_so101_leader` | Single 7-DOF leader arm (5 V) | `base_pan` (7), `shoulder_pan` (1) .. `gripper` (6) |
+| `bi_extended_so101_follower` | Bimanual 14-DOF follower (`left_*` + `right_*`) | `left_base_pan` .. `right_gripper` (14 DOF) |
+| `bi_extended_so101_leader` | Bimanual 14-DOF leader (`left_*` + `right_*`) | `left_base_pan` .. `right_gripper` (14 DOF) |
 
-> **Важно:** `bi_extended_so101_follower` и одиночный `extended_so101_follower` читают и пишут **одни и те же** файлы калибровки в `~/.cache/huggingface/lerobot/calibration/robots/extended_so101_follower/<id>.json` (аналогично для лидеров). Поэтому калибровать руки можно **по одной** (что физически гораздо удобнее и безопаснее), а затем сразу запускать двурукий телеоп, запись датасета и обучение!
+> `bi_extended_so101_follower` and single `extended_so101_follower` share the same calibration JSON files under `~/.cache/huggingface/lerobot/calibration/robots/extended_so101_follower/<id>.json` (and likewise for leaders), allowing single-arm calibration followed immediately by bimanual teleop, recording, and inference.
 
 ---
 
-## Ноутбук телеопа: всё по шагам (`steps/`)
+## Step-by-Step Workflow (`steps/`)
 
-Все устройства телеопа и зрения подключаются к одному ноутбуку (Ubuntu 22.04): 4 руки (2 лидера 5 В + 2 фолловера 12 В, у каждой 7 DOF с азимутальным `base_pan`), 2 глобал-шаттер камеры на запястьях (UVC) и верхняя Intel RealSense. Каждый шаг — отдельный короткий скрипт, все они вызывают `./run.sh <подкоманда>`:
+All scripts invoke `./run.sh <subcommand>` for the 4-arm (2× 5 V leaders + 2× 12 V followers) + 3-camera (Intel RealSense top + 2× global-shutter UVC wrist cameras) setup on Ubuntu 22.04:
 
-| Скрипт | Что делает |
+| Script | Description |
 | :--- | :--- |
-| `./steps/00_install.sh` | apt-пакеты (`v4l-utils`, `ffmpeg`, `rsync`, `zstd`…), Miniforge + env `lerobot` (Python 3.12, LeRobot с `feetech,intelrealsense,smolvla`), плагин, тесты. Своя версия LeRobot: `LEROBOT_PIP_SPEC="lerobot[...]==X"` |
-| `./steps/01_scan.sh` | Список всех шин/камер/RealSense (ID сервоприводов, **напряжение питания → лидер или фолловер**), затем мастер привязки ролей **без выдёргивания кабелей**: «пошевели левым лидером» → определяется по движению энкодеров; «закрой рукой объектив левой запястной камеры» → по падению яркости; RealSense — по серийному номеру. Пишет `config/robot.yaml`, `config/device_identity.yaml`, пересобирает `config/lerobot/*.yaml` |
-| `./steps/02_permissions.sh` | (sudo) udev-правила `/etc/udev/rules.d/99-vla-bot.rules`: постоянные имена `/dev/vla_bot/{left,right}_{follower,leader}`, `/dev/vla_bot/cam_{left,right}_wrist`, права `0666` на все адаптеры Feetech, UVC-камеры и RealSense, `ID_MM_DEVICE_IGNORE` (ModemManager не трогает порты), группы `dialout/video/plugdev`; переключает `robot.yaml` на `/dev/vla_bot/*`. Больше никаких `sudo chmod` после перезагрузки |
-| `./steps/03_calibrate.sh` | Калибровка LeRobot по одной руке (`./steps/03_calibrate.sh right-follower`, только азимут: `... left-follower --calibrate-motors base_pan`), затем проверка EEPROM |
-| `./steps/04_test_hardware.sh` | Диагностика (`./run.sh check --ping`), мозаика всех камер с реальным FPS (`./run.sh cameras`), углы рук с выключенным моментом |
-| `./steps/05_teleop.sh` | Двуручный телеоп **с видео со всех камер** в одном окне. Фолловеры плавно подъезжают к лидерам, дальше повторяют их **без ограничения скорости/ускорения** (остаются только пределы суставов). `--rate-limit` / `--speed 120` возвращают ограничитель |
-| `./steps/06_record.sh "задача" [--episodes N] [--depth] [--resume]` | Запись датасета стандартным `lerobot-record` (14 DOF + все включённые камеры, Rerun-вьюер). `--depth` дополнительно пишет глубину RealSense (`top_depth`, uint16 мм, `is_depth_map`) — **опционально**, `robot.yaml` не меняется. Существующая папка датасета не перезаписывается (добавляется метка времени) |
-| `./steps/07_export.sh DATASET... user@train-pc:~/datasets/` | Перенос на ПК для обучения (`rsync`, докачка) или архив на флешку |
-| `./steps/08_train.sh` | (на ПК обучения) ACT / SmolVLA: `RUN=act-scratch DATASET=... REPO_ID=... ./steps/08_train.sh` |
-| `./steps/09_infer.sh MODEL [--task ...] [--dry-run]` | Инференс на роботе через `SafetyClamp` (здесь ограничитель скорости включён) с окном камер; лишние для политики камеры (например глубина) отбрасываются, отсутствующие — ошибка |
+| `./steps/00_install.sh` | Installs system packages (`v4l-utils`, `ffmpeg`, `rsync`, `zstd`), Miniforge + `lerobot` env, plugin, and tests |
+| `./steps/01_scan.sh` | Scans serial buses, UVC cameras, and RealSense; interactively binds roles without unplugging cables; writes `config/robot.yaml` and `config/lerobot/*.yaml` |
+| `./steps/02_permissions.sh` | Installs `/etc/udev/rules.d/99-vla-bot.rules` (`/dev/vla_bot/{left,right}_{follower,leader}`, `/dev/vla_bot/cam_{left,right}_wrist`, `0666`, `ID_MM_DEVICE_IGNORE`) |
+| `./steps/03_calibrate.sh` | Calibrates arms one at a time (e.g. `./steps/03_calibrate.sh right-follower`) and verifies EEPROM read-back |
+| `./steps/04_test_hardware.sh` | Pings all servos (`./run.sh check --ping`), opens live camera mosaic (`./run.sh cameras`), checks read-only joint angles |
+| `./steps/05_teleop.sh` | Bimanual teleoperation with live multi-camera view and smooth initial leader sync (`--rate-limit` / `--speed 120` re-enables rate limiting) |
+| `./steps/06_record.sh "task" [--episodes N] [--depth] [--resume]` | Records 14-DOF + multi-camera datasets via `lerobot-record` (optional `--depth` saves `top_depth` uint16 mm) |
+| `./steps/07_export.sh DATASET... user@train-pc:~/datasets/` | Transfers datasets to a training workstation via `rsync` |
+| `./steps/08_train.sh` | Trains ACT / SmolVLA on the training PC (`RUN=act-scratch DATASET=... REPO_ID=... ./steps/08_train.sh`) |
+| `./steps/09_infer.sh MODEL [--task ...] [--dry-run]` | Runs policy inference through `SafetyClamp` with live camera preview |
 
-**Почему фолловер не «прыгает» при старте записи/инференса.** У `extended_so101_follower` есть `connect_sync_speed` (по умолчанию 60 град/с, `motor_defaults` в `robot.yaml`): после подключения первые команды ограничиваются по скорости, пока все суставы не окажутся в пределах `connect_sync_tolerance` (3°), затем команды идут напрямую. Работает и в стандартных `lerobot-record` / `lerobot-teleoperate` / `lerobot-rollout`. `connect_sync_speed: null` — выключить.
+**Smooth start (`connect_sync_speed`):** `extended_so101_follower` defaults to `connect_sync_speed = 60 deg/s` (`connect_sync_tolerance = 3°`) so the follower converges smoothly to the initial command without jerking.
 
-**Камеры.** `cameras.feeds` в `robot.yaml`: `top` (`backend: realsense`, `path_or_serial` = серийник, `use_depth: false`, опционально `exposure/gain/white_balance`), `left_wrist` / `right_wrist` (`backend: opencv`, MJPG 640×480@30). Две одинаковые глобал-шаттер камеры часто имеют одинаковый серийник — тогда они привязываются к **физическому USB-порту** (`/dev/v4l/by-path`, `ENV{ID_PATH}` в udev): после сканирования не переставляй их кабели между портами. Если RealSense на USB 2, скан предупредит. Включить глубину навсегда: `./run.sh config --camera-depth top=on --save-yaml`.
+**Cameras:** `cameras.feeds` in `config/robot.yaml` configures `top` (`backend: realsense` by serial number) and `left_wrist` / `right_wrist` (`backend: opencv`, MJPG 640×480@30). Identical UVC cameras are bound by physical USB port (`/dev/v4l/by-path`).
 
-**Перенос на Jetson Orin (JetPack 6, aarch64).** Скрипты сканирования, udev, телеопа, записи и инференса не зависят от архитектуры. Отличается только установка: `install.sh --create-env` определяет Jetson, ставит CUDA-сборку `torch/torchvision` с индекса NVIDIA (`JETSON_TORCH_INDEX`, по умолчанию `jp6/cu126`), фиксирует её и только потом ставит LeRobot (иначе pip поставит CPU-колесо с PyPI). Подводные камни: LeRobot ≥0.7 требует Python 3.12, а колёса torch для JetPack в основном под 3.10 — нужна сборка torch под 3.12 или контейнер `jetson-containers` с LeRobot; `pyrealsense2` нужно собрать из исходников librealsense (`-DFORCE_RSUSB_BACKEND=ON -DBUILD_PYTHON_BINDINGS=ON`); SmolVLA на Orin запускать в fp16 и проверить FPS (на Orin Nano 8 ГБ памяти впритык, ACT — без проблем); запись датасетов (кодирование видео) лучше оставить на ноутбуке.
+**Jetson Orin (JetPack 6, `aarch64`):** `install.sh --create-env` auto-detects Jetson and installs CUDA-enabled NVIDIA `torch`/`torchvision` wheels before LeRobot.
 
-**Ubuntu 22.04 + CH340.** Если порт руки (`/dev/ttyUSB*`) пропадает сразу после подключения, его забирает `brltty`: `./steps/02_permissions.sh --remove-brltty`.
+---
 
-## Быстрый старт и пошаговая калибровка
+## Quick Start
 
-> **Правило питания:** **Follower = 12 В**, **Leader = 5 В**. Никогда не путай блоки питания 12 В и 5 В!
+> **Power rule:** **Follower = 12 V**, **Leader = 5 V**. Never swap 12 V and 5 V power supplies.
 
-### Шаг 1. Проверка окружения и привязка USB-портов (`/dev/serial/by-id/...`)
-Подключи USB-кабели рук и запусти интерактивный мастер привязки портов (по очереди попросит выдернуть/вставить USB каждой руки, определит постоянный `/dev/serial/by-id/...`, пропингует сервы `1..7`, сохранит в `config/robot.yaml` и пересоберёт `config/lerobot/*.yaml`):
+### 1. Bind USB Ports & Verify Servos
 
 ```bash
-cd ~/Projects/robocup-lerobot
+cd manipulation/lerobot_robot_vla_arms
 ./run.sh ports --interactive
 ./run.sh check --discover --ping
 ```
 
-### Шаг 2. (Только если новый мотор `base_pan` ещё не прошит на `ID = 7`)
-Если на какой-то руке новый базовый мотор ещё имеет заводской `ID = 1`, оставь на шине **только его одного** (отключи шлейф остальных 6 моторов) и выполни:
+### 2. Assign `base_pan` Motor ID = 7 (Only for New Factory Motors)
+
+Connect only the new `base_pan` motor on the bus and run:
 
 ```bash
 ./run.sh setup-motors left-follower --only-base-pan
-# аналогично при необходимости для right-follower / left-leader / right-leader
-```
-
-Проверить, что на собранной руке отвечают все 7 сервоприводов (`ID 1..7`):
-```bash
 ./run.sh setup-motors left-follower --scan
 ```
 
-### Шаг 3. Стандартная калибровка LeRobot (`lerobot-calibrate`)
-Рекомендуется калибровать по одной руке, чтобы свободно придерживать её двумя руками:
+### 3. Calibrate Arms (`lerobot-calibrate`)
 
 ```bash
 ./run.sh calibrate left-follower
@@ -79,61 +73,27 @@ cd ~/Projects/robocup-lerobot
 ./run.sh calibrate left-leader
 ./run.sh calibrate right-leader
 ```
-*(Либо сразу парой: `./run.sh calibrate followers` и `./run.sh calibrate leaders`, или напрямую стандартной командой `lerobot-calibrate --config_path=config/lerobot/calibrate_left_follower.yaml`.)*
 
-**Как проходит стандартная калибровка каждой 7-DOF руки:**
-1. Моторы переводятся в `Torque_Enable = 0` (рука расслаблена — придерживай её!). Если для этого `id` уже есть файл калибровки, нажми **`c` + `Enter`**, чтобы перегенерировать калибровку с нуля.
-2. **Центр (Homing Offset):** поставь все суставы (включая поворотное основание `base_pan` и полуоткрытый схват `gripper`) в **середину безопасного рабочего диапазона** (так, чтобы кабели не натягивались, а рука не упиралась в корпус) и нажми **`Enter`**.
-3. **Диапазоны (Range Min / Max):** плавно проведи рукой по очереди каждый из 6 записываемых суставов (`base_pan`, `shoulder_pan`, `shoulder_lift`, `elbow_flex`, `wrist_flex`, `gripper`) от одного безопасного края до другого (сустав `wrist_roll` — полнооборотный `0..4095`, его крутить не нужно). На экране в реальном времени бегут `MIN | POS | MAX`. Нажми **`Enter`** для завершения.
-4. Скрипт автоматически:
-   - записывает калибровку в моторы и **закрывает `Lock = 1` в EEPROM** с проверкой чтения (калибровка не слетит после выключения питания);
-   - сохраняет JSON в `~/.cache/huggingface/lerobot/calibration/...` и делает резервную копию в `config/calibration/`;
-   - пересчитывает программные лимиты безопасности `limits:` в `config/robot.yaml`.
+Calibration locks STS3215 EEPROM (`Lock = 1`), verifies read-back, saves JSON to `~/.cache/huggingface/lerobot/calibration/` (with backup in `config/calibration/`), and updates safety `limits:` in `config/robot.yaml`.
 
-### Шаг 4. Изменение конфигурации (при необходимости)
-И генератор `make_lerobot_config.py`, и сама стандартная калибровка поддерживают изменение конфигурации без правки кода:
+### 4. Reconfigure Without Code Changes
 
 ```bash
-# Перекалибровать ТОЛЬКО base_pan на левом фолловере, сохранив суставы 1..6:
 ./run.sh calibrate left-follower --calibrate-motors base_pan
-
-# Инвертировать направление base_pan на правом фолловере и пересобрать все конфиги:
 ./run.sh config --right-follower-inverted base_pan --save-yaml
-./run.sh calibrate right-follower --calibrate-motors base_pan
-
-# Поменять P/D/ускорение базового мотора или добавить/убрать сустав:
 ./run.sh config --base-pan-p 12 --base-pan-d 32 --base-pan-accel 30 --save-yaml
-./run.sh config --extra-motor torso_yaw=8 --save-yaml
-./run.sh config --no-base-pan   # режим обычной 6-DOF SO-101
+./run.sh config --no-base-pan
 ```
 
-### Шаг 5. Безопасная проверка и телеоп
+### 5. Verify, Teleoperate, Record, Train, and Evaluate
 
 ```bash
-# 1) Проверить совпадение EEPROM всех моторов с JSON-файлами (без движения):
 ./run.sh persist all --check
-
-# 2) Проверить углы в реальном времени с ВЫКЛЮЧЕННЫМ моментом (двигаешь руками — смотришь градусы):
 ./run.sh teleop --read-only --arms both
-
-# 3) Плавный безопасный двурукий телеоп (плавная синхронизация 30 град/с + SafetyClamp):
 ./run.sh teleop --arms both
-# (или по одной паре: ./run.sh teleop --arms left | ./run.sh teleop --arms right)
-# (или чистый стандартный CLI: ./run.sh teleop --standard --arms both)
-```
 
-### Шаг 6. Запись датасета, обучение и инференс
-
-```bash
-# Запись двуручного датасета (14 DOF):
-./run.sh record --repo-id local/vla_bimanual_pick --task "Take the object with both hands" --episodes 30
-
-# Smoke-тест и обучение ACT / SmolVLA:
+./run.sh record --repo-id local/vla_bimanual_pick --task "Pick up the object" --episodes 30
 SMOKE=1 ./run.sh train
 RUN=act-scratch DATASET=~/datasets/vla_bimanual_tasks REPO_ID=local/vla_bimanual_tasks ./run.sh train
-RUN=smolvla     DATASET=~/datasets/vla_bimanual_tasks REPO_ID=local/vla_bimanual_tasks ./run.sh train
-
-# Проверка чекпоинта и запуск инференса через SafetyClamp:
 ./run.sh eval --model ~/outputs/act_vla_bimanual --dry-run
-./run.sh eval --model ~/outputs/act_vla_bimanual --task "Take the object with both hands"
 ```

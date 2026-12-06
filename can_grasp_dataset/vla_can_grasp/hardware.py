@@ -1,6 +1,6 @@
 """Hardware lifecycle for one VLA_Bot arm (follower + operator_stand leader + cameras).
 
-Safety invariants preserved from so101-cell:
+Safety invariants:
   - All device paths are verified before anything opens.
   - Never calls `robot.connect()` directly (which enables torque against raw Goal_Position=0):
     instead pins Goal_Position = Present_Position, verifies it, then calls `robot.configure()`.
