@@ -1,6 +1,8 @@
 # TaP-Coda — Coda Domestic Service Robot
 
-Onboard software stack for the **Coda** (`household_bot` / `VLA_Bot`) dual-arm domestic service robot, targeting **NVIDIA Jetson Orin 16 GB** (JetPack 6.2, Ubuntu 22.04 `aarch64`, ROS 2 Humble). Developed by team **Teleoperated and proud** (Moscow Institute of Physics and Technology, National Research University) for **RoboCup@Home 2027 Open Platform League (OPL)**.
+Onboard software stack for the **Coda** (`household_bot` / `VLA_Bot`) dual-arm domestic service robot, targeting **NVIDIA Jetson Orin 16 GB** (JetPack 6.2, Ubuntu 22.04 `aarch64`, ROS 2 Humble). Developed by team **Teleoperated and Proud** (Moscow Institute of Physics and Technology, National Research University) for **RoboCup@Home 2027 Open Platform League (OPL)**.
+
+**Qualification Materials:** [Project Website](https://ivanovilia.github.io/TaP-Coda/) · [Team Description Paper (PDF)](https://ivanovilia.github.io/TaP-Coda/assets/docs/Teleoperated_and_Proud_2027_OPL_TDP.pdf) · [Qualification Video (YouTube)](https://youtu.be/ssM8jPUcPZI)
 
 This repository packages all runtime code needed on the robot without Git submodules or Git LFS. The largest checked-in model file is 45 MB (`yolo11m_seg_6class_v5_aux_fp16.onnx`). Offline simulation models (PyBullet / MATLAB Simscape) are maintained separately and not bundled here; only the unified 16-DoF URDF (`household_bot_description`) is published in this repository.
 
