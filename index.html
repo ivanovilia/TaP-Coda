@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teleoperated and proud | Coda — RoboCup@Home 2027 OPL</title>
+
+  <!-- Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            // Palette: Charcoal & Warm Terracotta
+            canvas: {
+              950: '#110f0e',
+              900: '#161413',
+              850: '#1b1816',
+              800: '#211d1a',
+              750: '#28231f',
+              700: '#342c26',
+              600: '#4a3f37',
+            },
+            terracotta: {
+              300: '#f0ad8d',
+              400: '#dc9572',
+              500: '#b86640',
+              600: '#8a4e32',
+              700: '#723e26',
+              800: '#542d1b',
+              900: '#381c10',
+            },
+            sage: {
+              300: '#b5bea0',
+              400: '#909c79',
+              500: '#6d7559',
+              600: '#535b42',
+              800: '#2d3322',
+              900: '#1c2014',
+            },
+            linen: {
+              100: '#faf6f0',
+              200: '#f2eae1',
+              300: '#ede2d5',
+              400: '#d5c7b7',
+              500: '#a69688',
+              600: '#7d7065',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #161413;
+      color: #ede2d5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    .card-editorial {
+      background-color: #211d1a;
+      border: 1px solid #342c26;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      border-radius: 1.5rem;
+      transition: border-color 150ms ease-out;
+    }
+    .card-editorial:hover {
+      border-color: #4a3f37;
+    }
+
+    .btn-terracotta {
+      background-color: #8a4e32;
+      border: 1px solid #a65d3a;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out;
+    }
+    .btn-terracotta:hover {
+      background-color: #9c5839;
+      border-color: #dc9572;
+    }
+    .btn-terracotta:active {
+      transform: scale(0.98);
+    }
+
+    .btn-charcoal {
+      background-color: #28231f;
+      border: 1px solid #342c26;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out;
+    }
+    .btn-charcoal:hover {
+      background-color: #2f2a25;
+      border-color: #4a3f37;
+    }
+    .btn-charcoal:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body class="bg-canvas-900 text-linen-300 antialiased selection:bg-terracotta-600 selection:text-white min-h-screen">
+
+  <!-- Lightbox Modal for Blueprint / Render Zoom -->
+  <div id="imageModal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden opacity-0 transition-opacity duration-150 flex items-center justify-center p-4 cursor-zoom-out" onclick="closeModal()">
+    <div class="relative max-w-5xl max-h-[90vh] bg-canvas-900 rounded-3xl p-3 border border-canvas-700 overflow-hidden" onclick="event.stopPropagation()">
+      <button onclick="closeModal()" aria-label="Close enlarged view" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-canvas-800 text-linen-200 border border-canvas-600 flex items-center justify-center text-sm font-semibold hover:bg-canvas-750 transition-colors duration-150">
+        ✕
+      </button>
+      <img id="modalImage" src="" alt="Enlarged view" class="w-full h-full max-h-[82vh] object-contain rounded-2xl">
+      <div id="modalCaption" class="mt-2 text-center text-xs font-mono text-linen-500 py-1"></div>
+    </div>
+  </div>
+
+  <!-- Header / Navigation -->
+  <header class="sticky top-0 z-40 bg-canvas-900/95 backdrop-blur border-b border-canvas-700/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-2xl bg-terracotta-600 border border-terracotta-500 flex items-center justify-center text-linen-100 font-semibold text-base transition-colors duration-150">
+          T&amp;P
+        </div>
+        <div>
+          <span class="font-semibold text-lg text-linen-200 tracking-tight group-hover:text-terracotta-400 transition-colors duration-150">Teleoperated and proud</span>
+          <span class="block text-xs text-linen-500 font-medium">MIPT · RoboCup@Home 2027 OPL</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-linen-500">
+        <a href="#about" class="hover:text-linen-200 transition-colors duration-150">About</a>
+        <a href="#teleoperation" class="hover:text-linen-200 transition-colors duration-150">Teleop &amp; ACT</a>
+        <a href="#robot" class="hover:text-linen-200 transition-colors duration-150">Robot platform</a>
+        <a href="#blueprint" class="hover:text-linen-200 transition-colors duration-150">Blueprint</a>
+        <a href="#team" class="hover:text-linen-200 transition-colors duration-150">Team (7)</a>
+        <a href="#qualification" class="hover:text-terracotta-400 transition-colors duration-150">Qualification</a>
+      </nav>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-3">
+        <a href="#qualification" class="btn-terracotta inline-flex items-center text-linen-100 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-2xl">
+          Qualification
+        </a>
+        <a href="https://github.com/ivanovilia/TaP-Coda" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" title="TaP-Coda on GitHub" class="btn-charcoal p-2.5 rounded-2xl text-linen-300 hover:text-white">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative pt-12 pb-20 lg:pt-16 lg:pb-24 border-b border-canvas-700 bg-canvas-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+        <!-- Left: Hero Copy -->
+        <div class="lg:col-span-6 space-y-6">
+          <p class="text-xs sm:text-sm font-mono text-linen-500">
+            Moscow Institute of Physics and Technology (National Research University)
+          </p>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-semibold text-linen-200 tracking-tight leading-[1.12]">
+            Teleoperated <br>
+            <span class="text-terracotta-400">and proud</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-linen-500 max-w-xl font-normal leading-relaxed">
+            Coda is an open-source 25 kg dual-arm mobile manipulator for RoboCup@Home 2027 OPL, uniting 4WD holonomic swerve mobility, Extended SO-101 arms, FSM-supervised ACT policies at 30 Hz, YOLO11m-seg perception, and fully offline voice HRI.
+          </p>
+
+          <!-- Core System Attributes -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2">
+            <div class="card-editorial p-5">
+              <span class="text-xs text-linen-600 block font-mono">Platform</span>
+              <span class="text-base font-semibold text-linen-200 font-mono">Coda · 25 kg</span>
+            </div>
+            <div class="card-editorial p-5">
+              <span class="text-xs text-linen-600 block font-mono">Mobility</span>
+              <span class="text-base font-semibold text-linen-200 font-mono">4WD Swerve</span>
+            </div>
+            <div class="card-editorial p-5 col-span-2 sm:col-span-1">
+              <span class="text-xs text-linen-600 block font-mono">Manipulators</span>
+              <span class="text-base font-semibold text-terracotta-400 font-mono">2× SO-101 (14J)</span>
+            </div>
+          </div>
+
+          <!-- CTAs -->
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#robot" class="btn-terracotta px-6 py-3 rounded-2xl font-semibold text-linen-100">
+              Explore robot specs
+            </a>
+            <a href="https://github.com/ivanovilia/TaP-Coda" target="_blank" rel="noopener noreferrer" class="btn-charcoal px-6 py-3 rounded-2xl font-medium text-linen-300">
+              GitHub repository ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Primary 3D Render Showcase -->
+        <div class="lg:col-span-6">
+          <div class="card-editorial p-4 sm:p-5">
+            <div class="rounded-2xl overflow-hidden bg-canvas-950 border border-canvas-700 cursor-zoom-in" onclick="openModal('assets/renders/koda-kitchen-sink.jpg', 'Coda placing tableware into the kitchen sink during autonomous table clearing')">
+              <img src="assets/renders/koda-kitchen-sink.jpg" alt="Dual-arm service robot Coda placing a cup into a kitchen sink" class="w-full h-auto object-cover">
+            </div>
+
+            <!-- Quick Specs Under Image -->
+            <div class="grid grid-cols-3 gap-3 mt-4 text-center text-xs font-mono">
+              <div class="bg-canvas-850 p-3 rounded-xl border border-canvas-700 text-linen-400">
+                <span class="text-terracotta-400 block font-semibold">4× swerve</span>
+                NUCLEO-F767ZI
+              </div>
+              <div class="bg-canvas-850 p-3 rounded-xl border border-canvas-700 text-linen-400">
+                <span class="text-terracotta-400 block font-semibold">14-joint arms</span>
+                Extended SO-101
+              </div>
+              <div class="bg-canvas-850 p-3 rounded-xl border border-canvas-700 text-linen-400">
+                <span class="text-terracotta-400 block font-semibold">Jetson Orin</span>
+                16 GB · ROS 2
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Section: About -->
+  <section id="about" class="py-20 border-b border-canvas-700 bg-canvas-850">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="max-w-3xl mx-auto text-center mb-12">
+        <h2 class="text-3xl sm:text-4xl font-semibold text-linen-200 tracking-tight">
+          Autonomous table clearing &amp; domestic assistance
+        </h2>
+        <p class="mt-4 text-base text-linen-500 leading-relaxed">
+          Entirely offline onboard autonomy in ROS 2 Humble — combining omnidirectional navigation, TensorRT instance segmentation, FSM-supervised imitation learning, and natural voice HRI with zero cloud dependency.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+        <!-- Card 1 -->
+        <div class="card-editorial p-8">
+          <h3 class="text-xl font-semibold text-linen-200 mb-3">Holonomic swerve mobility</h3>
+          <p class="text-sm text-linen-500 leading-relaxed">
+            Four independently steered modules (Waveshare DDSM115 hub motors + Feetech ST3215 servos) driven by a unified NUCLEO-F767ZI controller (50 Hz telemetry, 250 ms watchdog), paired with a Unitree L2 4D LiDAR running Point-LIO, EKF odometry fusion, slam_toolbox / AMCL, and Nav2 MPPI Omni.
+          </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="card-editorial p-8">
+          <h3 class="text-xl font-semibold text-linen-200 mb-3">Supervised ACT &amp; YOLO11m-seg</h3>
+          <p class="text-sm text-linen-500 leading-relaxed">
+            YOLO11m-seg (TensorRT FP16 / ONNX Runtime) localizes beverage cans, cups, bowls, trash bins, and sinks in 3D, while 30 Hz ACT policies run under an FSM supervisor with GripMonitor, StuckLoopDetector, vertical pitch/roll-locked transport, and autonomous retry.
+          </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="card-editorial p-8">
+          <h3 class="text-xl font-semibold text-linen-200 mb-3">Offline voice HRI &amp; Behavior Tree</h3>
+          <p class="text-sm text-linen-500 leading-relaxed">
+            16 kHz audio via a Bluetooth speaker feeds a custom openWakeWord ("Coda") detector, offline Vosk ASR with JSON intent parsing, and quantized Kokoro-82M TTS with five procedural audio cues — orchestrated by a ROS 2 py_trees Behavior Tree with immediate E-Stop preemption.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Domestic Task Renders -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-10">
+        <div class="card-editorial p-4 sm:p-5">
+          <div class="rounded-2xl overflow-hidden bg-canvas-950 border border-canvas-700 cursor-zoom-in" onclick="openModal('assets/renders/koda-trash-bin.jpg', 'Waste disposal — carrying an empty soda can to the domestic trash bin')">
+            <img src="assets/renders/koda-trash-bin.jpg" alt="Coda holding a soda can over a domestic trash bin" class="w-full h-auto object-cover">
+            <div class="p-3 bg-canvas-900 border-t border-canvas-700 text-xs font-mono text-linen-400">
+              Waste disposal · carrying recyclables to the trash bin
+            </div>
+          </div>
+        </div>
+
+        <div class="card-editorial p-4 sm:p-5">
+          <div class="rounded-2xl overflow-hidden bg-canvas-950 border border-canvas-700 cursor-zoom-in" onclick="openModal('assets/renders/koda-overhead-workspace.jpg', 'Bimanual tabletop workspace — overhead view of dual-arm reach and tableware')">
+            <img src="assets/renders/koda-overhead-workspace.jpg" alt="Overhead view of Coda dual-arm tabletop manipulation workspace" class="w-full h-auto object-cover">
+            <div class="p-3 bg-canvas-900 border-t border-canvas-700 text-xs font-mono text-linen-400">
+              Bimanual workspace · 0.60 m front overlap zone
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Section: Teleoperation & ACT Pipeline -->
+  <section id="teleoperation" class="py-20 border-b border-canvas-700 bg-canvas-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="card-editorial p-8 sm:p-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+          <div class="lg:col-span-6 space-y-5">
+            <h2 class="text-3xl sm:text-4xl font-semibold text-linen-200 tracking-tight">
+              Bilateral teleoperation &amp; supervised ACT pipeline
+            </h2>
+            <p class="text-sm sm:text-base text-linen-500 leading-relaxed">
+              Tableware-grasping demonstrations (cans, cups, and thin-rimmed bowls) are collected on a custom kinematically matched bilateral leader–follower stand via our <strong>LeRobot</strong> plugin (<code class="font-mono text-xs text-linen-300">lerobot_robot_vla_arms</code>) and recording FSM (0.2 s pre-roll, automatic grasp confirmation, 0.7 s post-lift tail, automated session quality review). Trained <strong>ACT</strong> policies execute onboard at <strong>30 Hz</strong> on <strong>NVIDIA Jetson Orin 16 GB</strong>.
+            </p>
+
+            <ul class="space-y-3 text-xs sm:text-sm font-mono text-linen-400 pt-2">
+              <li>• Dual Extended SO-101 leader arms (5 V) → 14-joint follower arms (12 V, STS3215)</li>
+              <li>• Head Intel RealSense D435 + ELP AR0234 (right) &amp; Arducam OV2311 (left) wrist cams @ 30 FPS</li>
+              <li>• GripMonitor + StuckLoopDetector (4.6–5.2 s air-regrasp detection) &amp; autonomous retry</li>
+              <li>• Vertical pitch/roll-locked transport, SafetyClamp velocity/accel limits &amp; EEPROM calibration</li>
+            </ul>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+              <div class="rounded-2xl overflow-hidden bg-canvas-950 border border-canvas-700 cursor-zoom-in" onclick="openModal('assets/photos/teleop-stand.jpg', 'Bilateral leader–follower teleoperation stand with dual Extended SO-101 leader arms')">
+                <img src="assets/photos/teleop-stand.jpg" alt="Custom bilateral teleoperation stand with dual Extended SO-101 leader arms" class="w-full aspect-square object-cover">
+                <div class="p-3 bg-canvas-900 border-t border-canvas-700 text-xs font-mono text-linen-400">
+                  Bilateral teleoperation stand
+                </div>
+              </div>
+              <div class="rounded-2xl overflow-hidden bg-canvas-950 border border-canvas-700 cursor-zoom-in" onclick="openModal('assets/photos/robot-prototype-1.jpg', 'Assembled Coda prototype with folded Extended SO-101 arms, pan-tilt RealSense D435 head, and hardware E-Stop')">
+                <img src="assets/photos/robot-prototype-1.jpg" alt="Assembled physical Coda robot prototype with dual arms, pan-tilt RealSense head, and E-Stop" class="w-full aspect-[3/4] object-cover">
+                <div class="p-3 bg-canvas-900 border-t border-canvas-700 text-xs font-mono text-linen-400">
+                  Assembled Coda prototype
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Section: Robot Hardware Specifications & Subsystems -->
+  <section id="robot" class="py-20 border-b border-canvas-700 bg-canvas-850">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="mb-10">
+        <h2 class="text-3xl sm:text-4xl font-semibold text-linen-200 tracking-tight">
+          Robot platform architecture
+        </h2>
+      </div>
+
+      <!-- Technical Hardware Renders -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <div class="card-editorial p-4 sm:p-5">
+          <div class="rounded-2xl overflow-hidden bg-canvas-950 border border-canvas-700 cursor-zoom-in" onclick="openModal('assets/renders/koda-cutaway-hardware.jpg', 'Hardware cutaway — 401 mm vertical lift column and 4x swerve drive modules')">
+            <img src="assets/renders/koda-cutaway-hardware.jpg" alt="Cutaway render showing Coda vertical lift column and swerve drive base" class="w-full h-auto object-cover">
+            <div class="p-3 bg-canvas-900 border-t border-canvas-700 text-xs font-mono text-linen-400">
+              Hardware cutaway · 401 mm vertical lift column and 4x swerve modules
+            </div>
+          </div>
+        </div>
+
+        <div class="card-editorial p-4 sm:p-5">
+          <div class="rounded-2xl overflow-hidden bg-canvas-950 border border-canvas-700 cursor-zoom-in" onclick="openModal('assets/renders/koda-side-profile.jpg', 'Side profile — 2-DoF pan-tilt RealSense D435 head, dual-arm reach, and compact wheelbase')">
+            <img src="assets/renders/koda-side-profile.jpg" alt="Side profile render of Coda reaching over a table" class="w-full h-auto object-cover">
+            <div class="p-3 bg-canvas-900 border-t border-canvas-700 text-xs font-mono text-linen-400">
+              Side profile · 2-DoF pan-tilt RealSense D435, arm reach, and wheelbase
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+        <!-- Spec 1: Swerve Module -->
+        <div class="card-editorial p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-semibold text-linen-200 mb-2">4WD swerve base</h3>
+            <p class="text-xs text-linen-500 leading-relaxed">
+              Four independently steered modules controlled by a unified NUCLEO-F767ZI over CRC-8 binary protocol v2 (50 Hz telemetry, 250 ms watchdog).
+            </p>
+          </div>
+          <ul class="text-xs text-linen-400 space-y-2 font-mono pt-4 border-t border-canvas-700 mt-4">
+            <li>• Waveshare DDSM115 hub motor (RS485)</li>
+            <li>• Feetech ST3215 steering (±100°, 64T ring)</li>
+            <li>• 400 × 420 mm base · 0.5 m/s limit</li>
+          </ul>
+        </div>
+
+        <!-- Spec 2: Torso Lift -->
+        <div class="card-editorial p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-semibold text-linen-200 mb-2">Vertical torso lift</h3>
+            <p class="text-xs text-linen-500 leading-relaxed">
+              Stepper-driven linear column adapting workspace height (1.02–1.42 m total height) across coffee tables, dining tables, and counters.
+            </p>
+          </div>
+          <ul class="text-xs text-linen-400 space-y-2 font-mono pt-4 border-t border-canvas-700 mt-4">
+            <li>• STM32F411RE (trapezoidal profile)</li>
+            <li>• 401 mm stroke (66,000 steps, 1000/rev)</li>
+            <li>• NC top/bottom limits + auto-homing</li>
+          </ul>
+        </div>
+
+        <!-- Spec 3: Dual Arms -->
+        <div class="card-editorial p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-semibold text-linen-200 mb-2">Dual Extended SO-101 arms</h3>
+            <p class="text-xs text-linen-500 leading-relaxed">
+              Twin 6-DoF + gripper arms (14 actuated joints, ~512 mm reach) with custom geared shoulders, magnetic encoders, and tuned STS3215 grippers.
+            </p>
+          </div>
+          <ul class="text-xs text-linen-400 space-y-2 font-mono pt-4 border-t border-canvas-700 mt-4">
+            <li>• Feetech STS3215 bus (12 V, 1 Mbaud)</li>
+            <li>• FSM-supervised ACT @ 30 Hz (LeRobot)</li>
+            <li>• Unified 16-DoF URDF (ROS 2 / Simscape)</li>
+          </ul>
+        </div>
+
+        <!-- Spec 4: Compute, Perception & HRI -->
+        <div class="card-editorial p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-semibold text-linen-200 mb-2">Compute, sensors &amp; HRI</h3>
+            <p class="text-xs text-linen-500 leading-relaxed">
+              Onboard NVIDIA Jetson Orin 16 GB (ROS 2 Humble) with isolated compute/actuator rails and a hardware E-Stop contactor.
+            </p>
+          </div>
+          <ul class="text-xs text-linen-400 space-y-2 font-mono pt-4 border-t border-canvas-700 mt-4">
+            <li>• Unitree L2 4D LiDAR · Point-LIO + Nav2</li>
+            <li>• D435 + ELP AR0234 + OV2311 · YOLO11m-seg</li>
+            <li>• BT speaker · openWakeWord, Vosk, Kokoro</li>
+          </ul>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Section: Engineering Blueprint -->
+  <section id="blueprint" class="py-20 border-b border-canvas-700 bg-canvas-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="mb-10">
+        <h2 class="text-3xl sm:text-4xl font-semibold text-linen-200 tracking-tight">
+          Engineering blueprint and dimensions
+        </h2>
+      </div>
+
+      <div class="card-editorial p-4 sm:p-8 max-w-4xl mx-auto">
+        <div class="rounded-2xl overflow-hidden bg-[#181513] border border-canvas-700 cursor-zoom-in" onclick="openModal('assets/blueprint/koda-blueprint-dark.png', 'Coda — General Arrangement CAD drawing (dimensions in mm)')">
+          <img src="assets/blueprint/koda-blueprint-dark.png" alt="Coda General Arrangement CAD blueprint with front, side, top, and isometric views (dimensions in mm)" class="w-full h-auto max-h-[860px] object-contain mx-auto">
+          <div class="px-4 py-3 bg-canvas-900 border-t border-canvas-700 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-linen-400">
+            <span>General Arrangement · 400 × 420 mm base · 1020–1420 mm height · 25 kg</span>
+            <a href="assets/blueprint/koda-blueprint-light.png" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-terracotta-400 hover:underline">Light print PNG ↗</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Section: The Team (7 members: 1 Mentor + 6 Leads) -->
+  <section id="team" class="py-20 border-b border-canvas-700 bg-canvas-850">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="max-w-3xl mx-auto text-center mb-10">
+        <h2 class="text-3xl sm:text-4xl font-semibold text-linen-200 tracking-tight">
+          Team members
+        </h2>
+        <p class="mt-4 text-base text-linen-500 leading-relaxed">
+          Moscow Institute of Physics and Technology (National Research University) — faculty advisor and six engineers across embodied AI, ROS 2, mechanics, and electronics.
+        </p>
+      </div>
+
+      <!-- Team Group Photo -->
+      <div class="max-w-4xl mx-auto mb-10">
+        <div class="card-editorial p-4 sm:p-5">
+          <div class="rounded-2xl overflow-hidden bg-canvas-950 border border-canvas-700 cursor-zoom-in" onclick="openModal('assets/photos/team-group.jpg', 'Teleoperated and proud — MIPT team with Coda hardware prototype')">
+            <img src="assets/photos/team-group.jpg" alt="Teleoperated and proud team photo with Coda robot" class="w-full h-auto max-h-[520px] object-cover object-center">
+            <div class="p-3 bg-canvas-900 border-t border-canvas-700 text-xs font-mono text-linen-400">
+              Teleoperated and proud · MIPT robotics lab with Coda prototype
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1 Mentor Card -->
+      <div class="mb-8">
+        <div class="max-w-2xl mx-auto card-editorial p-6 sm:p-7 flex flex-col sm:flex-row items-center gap-6">
+          <div class="w-[84px] h-[126px] rounded-xl overflow-hidden bg-canvas-950 border border-canvas-700 shrink-0">
+            <img src="assets/team/sergey-vorotnikov.jpg" alt="Sergey Vorotnikov, Ph.D." class="w-full h-full object-cover object-top">
+          </div>
+          <div class="text-center sm:text-left space-y-2 flex-1">
+            <span class="text-xs font-mono font-medium text-terracotta-400">Mentor and faculty advisor · Ph.D. in Engineering</span>
+            <h3 class="text-xl font-semibold text-linen-200">Sergey Vorotnikov</h3>
+            <p class="text-xs text-linen-500 leading-relaxed">
+              Candidate of Technical Sciences (Ph.D. in Engineering), faculty advisor at Moscow Institute of Physics and Technology (National Research University). Research guidance and project supervision.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Core Members -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Member 1 -->
+        <div class="card-editorial p-5 flex flex-col justify-between">
+          <div>
+            <div class="aspect-[3/4] w-full rounded-2xl overflow-hidden border border-canvas-700 mb-4 bg-canvas-950">
+              <img src="assets/team/ilia-ivanov.jpg" alt="Ilia Ivanov" class="w-full h-full object-cover object-top">
+            </div>
+            <h4 class="font-semibold text-linen-200 text-lg">Ilia Ivanov</h4>
+            <span class="block text-xs font-mono font-medium text-terracotta-400 mt-1 mb-3">Embodied AI and navigation</span>
+            <p class="text-xs text-linen-500 mb-4 leading-relaxed">
+              ROS 2, Nav2, ACT, ML policies; system integration, state machine, and debugging.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-mono text-linen-600 pt-3 border-t border-canvas-700">
+            <a href="https://github.com/ivanovilia" target="_blank" rel="noopener noreferrer" class="hover:text-linen-300 transition-colors duration-150">GitHub ↗</a>
+          </div>
+        </div>
+
+        <!-- Member 2 -->
+        <div class="card-editorial p-5 flex flex-col justify-between">
+          <div>
+            <div class="aspect-[3/4] w-full rounded-2xl overflow-hidden border border-canvas-700 mb-4 bg-canvas-950">
+              <img src="assets/team/alla-farkhutdinova.jpg" alt="Alla Farkhutdinova" class="w-full h-full object-cover object-top">
+            </div>
+            <h4 class="font-semibold text-linen-200 text-lg">Alla Farkhutdinova</h4>
+            <span class="block text-xs font-mono font-medium text-terracotta-400 mt-1 mb-3">Embodied AI and embedded</span>
+            <p class="text-xs text-linen-500 mb-4 leading-relaxed">
+              ROS 2, embodied AI datasets and training, embedded systems; system integration, state machine, and debugging.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-mono text-linen-600 pt-3 border-t border-canvas-700">
+            <a href="https://github.com/Allozavra" target="_blank" rel="noopener noreferrer" class="hover:text-linen-300 transition-colors duration-150">GitHub ↗</a>
+          </div>
+        </div>
+
+        <!-- Member 3 -->
+        <div class="card-editorial p-5 flex flex-col justify-between">
+          <div>
+            <div class="aspect-[3/4] w-full rounded-2xl overflow-hidden border border-canvas-700 mb-4 bg-canvas-950">
+              <img src="assets/team/roman-svetlov.jpg" alt="Roman Svetlov" class="w-full h-full object-cover object-top">
+            </div>
+            <h4 class="font-semibold text-linen-200 text-lg">Roman Svetlov</h4>
+            <span class="block text-xs font-mono font-medium text-sage-400 mt-1 mb-3">Perception, RL, and electronics</span>
+            <p class="text-xs text-linen-500 mb-4 leading-relaxed">
+              ROS 2, YOLO, computer vision, RL/ML, and electrical engineering.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-mono text-linen-600 pt-3 border-t border-canvas-700">
+            <a href="https://github.com/LeInTheInvincible" target="_blank" rel="noopener noreferrer" class="hover:text-linen-300 transition-colors duration-150">GitHub ↗</a>
+          </div>
+        </div>
+
+        <!-- Member 4 -->
+        <div class="card-editorial p-5 flex flex-col justify-between">
+          <div>
+            <div class="aspect-[3/4] w-full rounded-2xl overflow-hidden border border-canvas-700 mb-4 bg-canvas-950">
+              <img src="assets/team/kristina-khakimova.jpg" alt="Kristina Khakimova" class="w-full h-full object-cover object-top">
+            </div>
+            <h4 class="font-semibold text-linen-200 text-lg">Kristina Khakimova</h4>
+            <span class="block text-xs font-mono font-medium text-sage-400 mt-1 mb-3">Navigation and embedded</span>
+            <p class="text-xs text-linen-500 mb-4 leading-relaxed">
+              ROS 2, navigation stack, and embedded systems.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-mono text-linen-600 pt-3 border-t border-canvas-700">
+            <a href="https://github.com/Nanashi1Kuro" target="_blank" rel="noopener noreferrer" class="hover:text-linen-300 transition-colors duration-150">GitHub ↗</a>
+          </div>
+        </div>
+
+        <!-- Member 5 -->
+        <div class="card-editorial p-5 flex flex-col justify-between">
+          <div>
+            <div class="aspect-[3/4] w-full rounded-2xl overflow-hidden border border-canvas-700 mb-4 bg-canvas-950">
+              <img src="assets/team/anton-koksharov.jpg" alt="Anton Koksharov" class="w-full h-full object-cover object-top">
+            </div>
+            <h4 class="font-semibold text-linen-200 text-lg">Anton Koksharov</h4>
+            <span class="block text-xs font-mono font-medium text-terracotta-400 mt-1 mb-3">Mechanical design and CAD</span>
+            <p class="text-xs text-linen-500 mb-4 leading-relaxed">
+              CAD modeling and mechanical assembly.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-mono text-linen-600 pt-3 border-t border-canvas-700">
+            <a href="https://github.com/MrAnton07" target="_blank" rel="noopener noreferrer" class="hover:text-linen-300 transition-colors duration-150">GitHub ↗</a>
+          </div>
+        </div>
+
+        <!-- Member 6 -->
+        <div class="card-editorial p-5 flex flex-col justify-between">
+          <div>
+            <div class="aspect-[3/4] w-full rounded-2xl overflow-hidden border border-canvas-700 mb-4 bg-canvas-950">
+              <img src="assets/team/mikhail-ivanov.jpg" alt="Mikhail Ivanov" class="w-full h-full object-cover object-top">
+            </div>
+            <h4 class="font-semibold text-linen-200 text-lg">Mikhail Ivanov</h4>
+            <span class="block text-xs font-mono font-medium text-terracotta-400 mt-1 mb-3">Electrical and embedded</span>
+            <p class="text-xs text-linen-500 leading-relaxed">
+              Electrical engineering and embedded systems.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Section: Qualification Materials -->
+  <section id="qualification" class="py-20 border-b border-canvas-700 bg-canvas-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="max-w-3xl mb-12">
+        <h2 class="text-3xl sm:text-4xl font-semibold text-linen-200 tracking-tight">
+          RoboCup@Home 2027 OPL qualification materials
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+
+        <!-- TDP Card -->
+        <div class="card-editorial p-8">
+          <div class="flex items-center justify-between mb-4 text-xs font-mono">
+            <span class="text-terracotta-400">Springer LNCS</span>
+            <span class="text-linen-600">PDF · Pending upload</span>
+          </div>
+          <h3 class="text-2xl font-semibold text-linen-200 mb-3">Team Description Paper (TDP)</h3>
+          <p class="text-sm text-linen-500 leading-relaxed mb-6">
+            Technical overview of Coda's 4WD swerve chassis (NUCLEO-F767ZI), 401 mm lift, Extended SO-101 arms, NVIDIA Jetson Orin 16 GB compute, Unitree L2 4D LiDAR / Point-LIO navigation, YOLO11m-seg perception, FSM-supervised 30 Hz ACT policies, and offline voice HRI (openWakeWord, Vosk, Kokoro-82M).
+          </p>
+
+          <ul class="space-y-2 mb-6 font-mono text-xs text-linen-400">
+            <li>• Hardware &amp; software specification sheet (OPL Annex)</li>
+            <li>• 50,000-sample Monte Carlo workspace &amp; URDF / Simscape modeling</li>
+            <li>• Open-source repository and quantitative evaluation</li>
+          </ul>
+
+          <span class="inline-flex items-center justify-center w-full py-3 px-5 rounded-2xl font-mono text-xs text-linen-400 bg-canvas-850 border border-canvas-700">
+            TDP (PDF) — upload pending
+          </span>
+        </div>
+
+        <!-- Video Card -->
+        <div class="card-editorial p-8">
+          <div class="flex items-center justify-between mb-4 text-xs font-mono">
+            <span class="text-sage-400">YouTube</span>
+            <span class="text-linen-600">Pending upload</span>
+          </div>
+          <h3 class="text-2xl font-semibold text-linen-200 mb-3">Qualification video</h3>
+          <p class="text-sm text-linen-500 leading-relaxed mb-6">
+            Demonstration of Coda performing autonomous table clearing (cans, cups, bowls), holonomic swerve navigation, and offline voice-triggered Behavior Tree execution.
+          </p>
+
+          <div class="aspect-video bg-canvas-950 rounded-2xl border border-canvas-700 flex flex-col items-center justify-center text-center p-6 mb-6">
+            <div class="w-16 h-16 rounded-2xl bg-canvas-850 border border-canvas-700 text-terracotta-400 flex items-center justify-center">
+              <svg class="w-7 h-7 fill-current ml-1" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <span class="mt-4 text-xs font-mono text-linen-500">Video embed pending</span>
+          </div>
+
+          <div class="text-xs font-mono text-linen-500">
+            Scenarios: Autonomous Table Clearing · 4WD Swerve Navigation · Offline Voice HRI
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Section: Open Source Repositories & Contact -->
+  <section class="py-20 border-b border-canvas-700 bg-canvas-850">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="card-editorial p-8 sm:p-12">
+        <div class="max-w-2xl space-y-4">
+          <h3 class="text-3xl font-semibold text-linen-200 tracking-tight">
+            Open-source repository &amp; contact
+          </h3>
+          <p class="text-sm text-linen-500 leading-relaxed">
+            Unified STM32 swerve (NUCLEO-F767ZI) and lift (STM32F411RE) firmware, ROS 2 Humble navigation, YOLO11m-seg TensorRT perception, Behavior Tree orchestration, LeRobot Extended SO-101 arm plugin &amp; FSM-supervised ACT pipeline, URDF model, and offline wake-word training.
+          </p>
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="https://github.com/ivanovilia/TaP-Coda" target="_blank" rel="noopener noreferrer" class="btn-terracotta px-5 py-3 rounded-2xl font-semibold text-linen-100 inline-flex items-center text-sm">
+              ivanovilia/TaP-Coda on GitHub ↗
+            </a>
+            <a href="mailto:teleoperatedandproud@gmail.com" class="btn-charcoal px-5 py-3 rounded-2xl font-mono text-xs sm:text-sm text-linen-300 hover:text-linen-100 inline-flex items-center">
+              teleoperatedandproud@gmail.com
+            </a>
+            <span class="text-xs font-mono text-linen-500">License: Apache-2.0</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-canvas-950 py-12 text-xs text-linen-600">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div>
+        <p class="font-semibold text-linen-300 text-sm">Teleoperated and proud</p>
+        <p class="text-linen-600 mt-1">Moscow Institute of Physics and Technology (National Research University) · <a href="mailto:teleoperatedandproud@gmail.com" class="hover:text-linen-300 transition-colors duration-150">teleoperatedandproud@gmail.com</a></p>
+      </div>
+
+      <div class="flex items-center gap-6 font-medium">
+        <a href="#about" class="hover:text-linen-300 transition-colors duration-150">About</a>
+        <a href="#teleoperation" class="hover:text-linen-300 transition-colors duration-150">Teleop &amp; ACT</a>
+        <a href="#robot" class="hover:text-linen-300 transition-colors duration-150">Robot</a>
+        <a href="#blueprint" class="hover:text-linen-300 transition-colors duration-150">Blueprint</a>
+        <a href="#team" class="hover:text-linen-300 transition-colors duration-150">Team (7)</a>
+        <a href="#qualification" class="hover:text-terracotta-400 transition-colors duration-150">Qualification</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal Script -->
+  <script>
+    function openModal(imgSrc, caption) {
+      const modal = document.getElementById('imageModal');
+      const img = document.getElementById('modalImage');
+      const cap = document.getElementById('modalCaption');
+
+      img.src = imgSrc;
+      cap.textContent = caption || '';
+
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        modal.classList.remove('opacity-0');
+      });
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('imageModal');
+      modal.classList.add('opacity-0');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }, 150);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+
+</body>
+</html>
