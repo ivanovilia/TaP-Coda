@@ -328,11 +328,31 @@
               Bilateral teleoperation &amp; supervised ACT pipeline
             </h2>
             <p class="text-sm sm:text-base text-linen-500 leading-relaxed">
-              Tableware-grasping demonstrations (cans, cups, and thin-rimmed bowls) are collected on a custom kinematically matched bilateral leader–follower stand via our <strong>LeRobot</strong> plugin (<code class="font-mono text-xs text-linen-300">lerobot_robot_vla_arms</code>) and recording FSM (0.2 s pre-roll, automatic grasp confirmation, 0.7 s post-lift tail, automated session quality review). Trained <strong>ACT</strong> policies execute onboard at <strong>30 Hz</strong> on <strong>NVIDIA Jetson Orin 16 GB</strong>.
+              Tableware-grasping demonstrations are collected on a custom kinematically matched bilateral leader–follower stand via our <strong>LeRobot</strong> plugin (<code class="font-mono text-xs text-linen-300">lerobot_robot_vla_arms</code>) and recording FSM (0.2 s pre-roll, automatic grasp confirmation, 0.7 s post-lift tail, automated session quality review). Across left and right arms we curated <strong>579 episodes</strong> (54,533 frames, 61 held-out validation episodes): <strong>215</strong> beverage cans, <strong>200</strong> cups, and <strong>164</strong> thin-rimmed bowls. Trained <strong>ACT</strong> policies (ResNet-18 dual-camera backbone, chunk size 100, trained on RTX 3090) run onboard at <strong>30 Hz</strong> on <strong>NVIDIA Jetson Orin 16 GB</strong>.
             </p>
 
+            <!-- Curated Dataset Breakdown -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 text-xs font-mono">
+              <div class="bg-canvas-850 px-3 py-2.5 rounded-xl border border-canvas-700 text-linen-400">
+                <span class="text-terracotta-400 block font-semibold text-sm">579 ep.</span>
+                54,533 frames
+              </div>
+              <div class="bg-canvas-850 px-3 py-2.5 rounded-xl border border-canvas-700 text-linen-400">
+                <span class="text-linen-200 block font-semibold text-sm">215 cans</span>
+                150R / 65L
+              </div>
+              <div class="bg-canvas-850 px-3 py-2.5 rounded-xl border border-canvas-700 text-linen-400">
+                <span class="text-linen-200 block font-semibold text-sm">200 cups</span>
+                130R / 70L
+              </div>
+              <div class="bg-canvas-850 px-3 py-2.5 rounded-xl border border-canvas-700 text-linen-400">
+                <span class="text-linen-200 block font-semibold text-sm">164 bowls</span>
+                80R / 84L
+              </div>
+            </div>
+
             <ul class="space-y-3 text-xs sm:text-sm font-mono text-linen-400 pt-2">
-              <li>• Dual Extended SO-101 leader arms (5 V) → 14-joint follower arms (12 V, STS3215)</li>
+              <li>• Dual 6-DoF + gripper Extended SO-101 leader arms (5 V) → 14-joint follower arms (12 V, STS3215)</li>
               <li>• Head Intel RealSense D435 + ELP AR0234 (right) &amp; Arducam OV2311 (left) wrist cams @ 30 FPS</li>
               <li>• GripMonitor + StuckLoopDetector (4.6–5.2 s air-regrasp detection) &amp; autonomous retry</li>
               <li>• Vertical pitch/roll-locked transport, SafetyClamp velocity/accel limits &amp; EEPROM calibration</li>
@@ -356,6 +376,18 @@
             </div>
           </div>
 
+        </div>
+
+        <!-- Dataset Storyboard Figure -->
+        <div class="mt-10 pt-8 border-t border-canvas-700">
+          <div class="rounded-2xl overflow-hidden bg-[#f7f3ee] border border-canvas-700 cursor-zoom-in" onclick="openModal('assets/photos/grasp-storyboard.jpg', 'Synchronized 30 Hz head RealSense D435 and wrist global-shutter dataset frames: cluttered approach, beverage can lift, cup rim lift, and bowl thin-rim lift')">
+            <div class="p-2 sm:p-3">
+              <img src="assets/photos/grasp-storyboard.jpg" alt="Synchronized 30 Hz head RGB-D and wrist global-shutter frames from Coda tableware datasets showing cluttered approach, beverage can lift, cup rim lift, and bowl thin-rim lift" class="w-full h-auto object-contain rounded-xl">
+            </div>
+            <div class="px-4 py-3 bg-canvas-900 border-t border-canvas-700 text-xs font-mono text-linen-400">
+              Synchronized 30 Hz head RGB-D (RealSense D435) &amp; wrist global-shutter dataset frames · cluttered approach, beverage can, cup rim, and thin-rimmed bowl lifts
+            </div>
+          </div>
         </div>
       </div>
 
@@ -436,7 +468,7 @@
           <ul class="text-xs text-linen-400 space-y-2 font-mono pt-4 border-t border-canvas-700 mt-4">
             <li>• Feetech STS3215 bus (12 V, 1 Mbaud)</li>
             <li>• FSM-supervised ACT @ 30 Hz (LeRobot)</li>
-            <li>• Unified 16-DoF URDF (ROS 2 / Simscape)</li>
+            <li>• 16-DoF URDF in ROS 2 (PyBullet/Simscape validated)</li>
           </ul>
         </div>
 
