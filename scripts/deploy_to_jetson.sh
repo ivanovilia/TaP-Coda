@@ -23,20 +23,20 @@ for arg in "$@"; do
 done
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROBOCUP_ROS2_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-HOUSEHOLD_BOT_DIR="$(cd "$ROBOCUP_ROS2_DIR/.." && pwd)"
+ROS2_WS_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+HOUSEHOLD_BOT_DIR="$(cd "$ROS2_WS_DIR/.." && pwd)"
 
 echo "[1/5] Checking SSH connectivity to $JETSON..."
 ssh -o ConnectTimeout=10 "$JETSON" "hostname && head -n 1 /etc/nv_tegra_release"
 
 echo "[2/5] Creating remote workspace directories..."
-ssh "$JETSON" "mkdir -p ~/household_bot/robocup-ros2 ~/household_bot/base_pan_debug ~/household_maps ~/nav_bags ~/nav_logs ~/outputs"
+ssh "$JETSON" "mkdir -p ~/household_bot/ros2_ws ~/household_bot/base_pan_debug ~/household_maps ~/nav_bags ~/nav_logs ~/outputs"
 
-echo "[3/5] Syncing robocup-ros2 (excluding build/install/log)..."
+echo "[3/5] Syncing ros2_ws (excluding build/install/log)..."
 rsync -az --delete \
     --exclude 'build/' --exclude 'install/' --exclude 'log/' \
     --exclude '__pycache__/' --exclude '*.pyc' --exclude '.vscode/' \
-    "$ROBOCUP_ROS2_DIR/" "$JETSON:~/household_bot/robocup-ros2/"
+    "$ROS2_WS_DIR/" "$JETSON:~/household_bot/ros2_ws/"
 
 if [[ -d "$HOUSEHOLD_BOT_DIR/base_pan_debug" ]]; then
     echo "[3b/5] Syncing base_pan_debug..."

@@ -4,7 +4,7 @@
   <name>koda_wakeword</name>
   <version>0.1.0</version>
   <description>openWakeWord custom wake word ("Koda") detection node for the Koda household robot</description>
-  <maintainer email="MrAnton07@mail.ru">anton</maintainer>
+  <maintainer email="noreply@github.com">Teleoperated and proud</maintainer>
   <license>Apache-2.0</license>
 
   <exec_depend>rclpy</exec_depend>

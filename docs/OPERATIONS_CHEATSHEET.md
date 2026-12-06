@@ -1,8 +1,8 @@
 # Household-Bot (Jetson Orin NX) — Operations & Calibration Cheat Sheet
 
-> **Jetson SSH:** `ssh orin@172.20.10.5` (password `orin`, passwordless key installed; hotspot LAN `172.20.10.5`)  
+> **Jetson SSH:** `ssh <user>@<jetson-ip>` (use SSH keys over LAN/hotspot)  
 > **Jetson Power Mode:** `sudo nvpmodel -m 0 && sudo jetson_clocks` (`MAXN`, max clocks) · check with `nvpmodel -q`  
-> **ROS 2 Discovery:** FastDDS server on `172.20.10.5:11811` + `~/.ros/fastdds_hotspot.xml`  
+> **ROS 2 Discovery:** FastDDS server on `<jetson-ip>:11811` + `~/.ros/fastdds_hotspot.xml`  
 > **Rule:** Never run standalone `~/run_yolo_cam_live.sh` at the same time as `~/clean_table.sh`, `~/grasp_next.sh`, or `./run.sh infer` (exclusive D435 USB ownership).
 
 ---
@@ -30,7 +30,7 @@
 ~/run_teleop.sh
 
 # Laptop Terminal — live RViz over hotspot:
-/home/ilya/household_bot/robocup-ros2/scripts/rviz_remote.sh 172.20.10.5
+~/TaP-Coda/ros2_ws/scripts/rviz_remote.sh <jetson-ip>
 
 # Jetson Terminal 3 — save map when done:
 ~/save_map.sh ~/household_maps/test_map
@@ -49,7 +49,7 @@
 ~/run_nav.sh ~/household_maps/test_map.yaml controller:=demo
 
 # Laptop Terminal — RViz (click "2D Pose Estimate" once after starting run_nav.sh):
-/home/ilya/household_bot/robocup-ros2/scripts/rviz_remote.sh 172.20.10.5
+~/TaP-Coda/ros2_ws/scripts/rviz_remote.sh <jetson-ip>
 ```
 
 ### C. POI Calibration (`~/household_maps/locations.yaml`)
@@ -78,16 +78,16 @@ Drive the robot to the exact spot with `~/run_teleop.sh`, stop teleop, then save
 ```bash
 # Jetson Terminal — live D435 + TensorRT YOLO (safe alongside ~/run_nav.sh):
 # Default (v5) or v6 weights:
-~/run_yolo_cam_live.sh model:=/home/orin/household_bot/robocup-ros2/src/household_perception/weights/yolo11m_seg_6class_v6_aux_fp16.onnx
+~/run_yolo_cam_live.sh model:=~/TaP-Coda/ros2_ws/src/household_perception/weights/yolo11m_seg_6class_v6_aux_fp16.onnx
 
 # Optional lower confidence test (e.g. sink threshold 0.47):
-~/run_yolo_cam_live.sh model:=/home/orin/household_bot/robocup-ros2/src/household_perception/weights/yolo11m_seg_6class_v6_aux_fp16.onnx conf:=0.47
+~/run_yolo_cam_live.sh model:=~/TaP-Coda/ros2_ws/src/household_perception/weights/yolo11m_seg_6class_v6_aux_fp16.onnx conf:=0.47
 
 # Laptop Terminal — live annotated image view (/perception/debug_image):
-/home/ilya/household_bot/robocup-ros2/scripts/view_yolo_remote.sh
+~/TaP-Coda/ros2_ws/scripts/view_yolo_remote.sh
 
 # Pre-build & cache a new ONNX file to a 25W FP16 TensorRT .engine (one-time ~20 min):
-source /opt/ros/humble/setup.bash && source ~/household_bot/robocup-ros2/install/setup.bash
+source /opt/ros/humble/setup.bash && source ~/TaP-Coda/ros2_ws/install/setup.bash
 ros2 run household_perception build_trt_engine --onnx /path/to/model.onnx --workspace-mb 512
 ```
 
@@ -203,8 +203,8 @@ cd ~/can_grasp_dataset
 ## 7. Key Configuration Files
 | File | What it controls |
 | :--- | :--- |
-| `~/household_bot/robocup-ros2/src/household_perception/config/table_demo.yaml` | ACT policies & per-policy `num_steps`/`hz_rate`, asymmetric strafe caps (`left 0.45 / right 0.15`), `sink_conf_threshold: 0.47`, `yolo_model` (`v6`), drop-off trajectories, search strafes, mission defaults |
-| `~/household_bot/robocup-ros2/src/household_base/config/base_slow.yaml` | Hard swerve speed/accel clamps (`0.16 m/s`, `0.45 rad/s`) |
-| `~/household_bot/robocup-ros2/src/household_navigation/config/nav2_slow.yaml` | Nav2 MPPI Omni speeds & slow reverse (`vx_min: -0.08`, `vy_max: 0.14`) |
+| `~/TaP-Coda/ros2_ws/src/household_perception/config/table_demo.yaml` | ACT policies & per-policy `num_steps`/`hz_rate`, asymmetric strafe caps (`left 0.45 / right 0.15`), `sink_conf_threshold: 0.47`, `yolo_model` (`v6`), drop-off trajectories, search strafes, mission defaults |
+| `~/TaP-Coda/ros2_ws/src/household_base/config/base_slow.yaml` | Hard swerve speed/accel clamps (`0.16 m/s`, `0.45 rad/s`) |
+| `~/TaP-Coda/ros2_ws/src/household_navigation/config/nav2_slow.yaml` | Nav2 MPPI Omni speeds & slow reverse (`vx_min: -0.08`, `vy_max: 0.14`) |
 | `~/can_grasp_dataset/config/arm_right.yaml` & `arm_left.yaml` | Calibrated servo limits, gripper thresholds, `HOME` / `PICK_START` / `SCAN_WIDE` / `TRANSPORT_*` poses |
 | `~/household_maps/locations.yaml` | Saved POIs (`home`, `kitchen_table`, `sink`, `trash_bin`) & fine-dock tolerances |

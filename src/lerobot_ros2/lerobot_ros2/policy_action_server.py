@@ -47,7 +47,7 @@ class PolicyActionServer(Node):
         self.default_task = self.get_parameter("default_task").value
 
         robot_config = SO101FollowerConfig(
-            id="my_awesome_follower_arm",
+            id="koda_follower_arm",
             cameras={
                 "front": RealSenseCameraConfig(
                     serial_number_or_name=serial_number,
@@ -157,7 +157,7 @@ class PolicyActionServer(Node):
 
                 robot_action = self.action_to_robot_dict(action_values)
 
-                # мягкое смешивание, чтобы не было резких скачков
+                # Smooth exponential blending to avoid abrupt joint jumps
                 current_state = np.array([obs_raw[k] for k in JOINT_KEYS], dtype=np.float32)
                 target_state = np.array([robot_action[k] for k in JOINT_KEYS], dtype=np.float32)
 

@@ -3,17 +3,17 @@ import pybullet as p
 import pybullet_data
 import time
 
-# Подключение к визуализатору
+# Connect to PyBullet GUI visualizer
 physicsClient = p.connect(p.GUI)
 p.setAdditionalSearchPath(pybullet_data.getDataPath()) 
 p.setGravity(0, 0, -9.81)
 # p.loadURDF("plane.xml")
 
-# Загрузка вашего робота (относительно текущей папки со скриптом — работает на Ubuntu и Windows)
+# Load robot URDF relative to this script directory (cross-platform)
 robot_path = str(Path(__file__).resolve().parent / "VLA_Bot_FOR_URDF_V2.urdf")
 robotId = p.loadURDF(robot_path, useFixedBase=True)
 
-# Создание ползунков для каждого подвижного соединения
+# Create debug sliders for each movable joint
 num_joints = p.getNumJoints(robotId)
 params = []
 for i in range(num_joints):

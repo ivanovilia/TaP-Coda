@@ -20,9 +20,9 @@ setup(
     data_files=data_files,
     install_requires=['setuptools', 'numpy'],
     zip_safe=True,
-    maintainer='Roman Svetlov',
-    maintainer_email='svetlow.rom@gmail.com',
-    description='TensorRT YOLO26s object detection for NVIDIA GPUs (RTX / Jetson Orin)',
+    maintainer='Teleoperated and proud',
+    maintainer_email='noreply@github.com',
+    description='TensorRT and ONNX Runtime YOLO11m-seg object detection and tabletop cleanup nodes for NVIDIA GPUs (RTX / Jetson Orin)',
     license='Apache-2.0',
     extras_require={
         'test': ['pytest'],

@@ -28,8 +28,8 @@ setup(
     data_files=data_files,
     install_requires=['setuptools', 'numpy', 'openwakeword', 'onnxruntime', 'vosk'],
     zip_safe=True,
-    maintainer='anton',
-    maintainer_email='MrAnton07@mail.ru',
+    maintainer='Teleoperated and proud',
+    maintainer_email='noreply@github.com',
     description='openWakeWord custom wake word ("Koda") + Vosk offline English ASR node for the Koda robot',
     license='Apache-2.0',
     extras_require={

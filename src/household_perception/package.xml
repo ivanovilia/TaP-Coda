@@ -3,8 +3,8 @@
 <package format="3">
   <name>household_perception</name>
   <version>0.1.0</version>
-  <description>TensorRT YOLO26s object detection node and test tools for NVIDIA GPUs (RTX / Jetson Orin)</description>
-  <maintainer email="svetlow.rom@gmail.com">Roman Svetlov</maintainer>
+  <description>TensorRT and ONNX Runtime YOLO11m-seg object detection and tabletop cleanup nodes for NVIDIA GPUs (RTX / Jetson Orin)</description>
+  <maintainer email="noreply@github.com">Teleoperated and proud</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_python</buildtool_depend>

@@ -2,10 +2,9 @@
 
 For NUCLEO-F767ZI with measured wheel odometry, see [F767 navigation](navigation_f767.md).
 
-Branch `claude_test`. Packages added: `household_interfaces`, `household_base`,
-`household_navigation`, `household_bringup`, `household_bt`. Firmware counterpart:
-`robocup-firmware@claude_test` (`swerve_base_f401`, watchdog in `swerve_wheel_f103`,
-`stop` in `lift_stepper_f411`).
+Core ROS 2 packages: `household_interfaces`, `household_base`, `household_navigation`,
+`household_bringup`, `household_bt`. Firmware counterpart (`firmware` branch):
+`swerve_base_f767` / `swerve_base_f401`, watchdog in `swerve_wheel_f103`, and `stop` in `lift_stepper_f411`.
 
 ## 1. Architecture
 
@@ -130,8 +129,8 @@ ros2 topic echo /mission/status                             # active node + ASCI
 ```
 Tree: `Koda` selector → E-stop › Stop › Task (Dispatch → Finish) › Idle. Dispatch covers
 go home / go to place / come here / fetch (navigate → Pick FSM → navigate → Handover FSM) /
-step / turn / lift / gripper / wave / free-form language task (VLA policy). Pick and Handover are the
-so101-cell CellFSM states ported as tick-driven skill FSMs with retry and escalation. A new
+step / turn / lift / gripper / wave / free-form language task (VLA policy). Pick and Handover
+are tick-driven skill FSMs with retry and escalation. A new
 command preempts the current one; "stop" halts everything.
 
 The BT talks to the arm only via `run_policy` and `arm/move_to_named_pose` actions and

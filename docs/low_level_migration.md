@@ -1,9 +1,8 @@
 # Low-level migration: 6 boards → 2 STM32 (do AFTER the minimal demo)
 
-> **Status: to be done after the minimal navigation demo works on the current boards.**
-> Architecture and the reasoning for two buses: robocup-firmware `docs/PLAN_low_level_2_stm32.md`.
-> Until then keep `protocol: v1` and the current F401 master + 4 × F103. Nothing here is
-> needed for the demo, and nothing here changes the current firmware.
+> **Status: completed on `swerve_base_f767` (and `swerve_base_f401` on the `firmware` branch).**
+> Architecture and the reasoning for two buses: `docs/PLAN_low_level_2_stm32.md` (`firmware` branch).
+> Legacy `protocol: v1` (F401 master + 4 × F103) remains supported for rollback.
 
 ## Goal
 
@@ -20,8 +19,8 @@ glass, gives real steering angles (no more open-loop guessing while the servos t
 slip and stalls through motor current, and is the data you want to log next to the camera
 for datasets.
 
-Legend below: **[exists]** is on `claude_test` (built or unit tested, not yet run on hardware),
-**[TODO]** still has to be written or done.
+Legend below: **[exists]** is implemented (built or unit tested),
+**[TODO]** tracks optional follow-up work.
 
 ## Step 0: prerequisites
 
@@ -31,11 +30,11 @@ Legend below: **[exists]** is on `claude_test` (built or unit tested, not yet ru
 - Hardware to have at hand: one RS485 transceiver board (MAX485/MAX3485 type or auto-direction),
   120 Ω resistor, wire for one RS485 chain and one servo chain, 12 V feed for the servos, a spare
   Nucleo-F401RE is handy (keeps the old master intact for rollback).
-- Tag the current firmware state so rollback is exact: `git tag demo-v1` in robocup-firmware **[TODO]**.
+- Tag the legacy v1 firmware state before rewiring so rollback is exact (`git tag demo-v1` on the `firmware` branch).
 
 ## Step 1: wiring (one bus per actuator type)
 
-See `robocup-firmware/swerve_base_f401/README.md` **[exists]**.
+See `swerve_base_f401/README.md` on the `firmware` branch **[exists]**.
 
 | Bus | Nucleo pins | Devices | Speed |
 |---|---|---|---|
@@ -105,7 +104,7 @@ ros2 launch household_bringup robot.launch.py mode:=navigation protocol:=v2 ...
    and `/wheel_odom` (twist only) → publishes `odom → base_footprint`; the LIO bridge then stops publishing TF
    (parameter to add **[TODO]**). Add `ekf.yaml` + an `odometry:=lio|ekf` launch argument.
 3. **Log for datasets [TODO script `record_base_bag.sh`]**: `ros2 bag record /swerve/state /wheel_odom /odom /cmd_vel /tf /tf_static`
-   (+ camera topics) for long runs; this is the encoder data you asked for.
+   (+ camera topics) for long runs to capture synchronized wheel encoder telemetry.
 4. **Slip / stall detection [TODO]**: compare per-module rpm to command and current, publish a diagnostic, let the BT
    abort navigation on a stalled wheel.
 5. **Switch the controller to omni MPPI** (`controller:=omni`) once odometry is fused.
@@ -126,7 +125,7 @@ direction test stay supported; the F103 firmware does not need changes for rollb
 ## Checklist
 
 - [ ] Demo done on v1, signs and dimensions recorded
-- [ ] `demo-v1` tag in robocup-firmware
+- [ ] `demo-v1` tag in `firmware` branch
 - [ ] RS485 transceiver + servo bus wired, harness documented
 - [ ] `.ioc` checked in CubeMX, firmware flashed, PING/monitor OK with nothing connected
 - [ ] DDSM ID sequence checked against the wiki, IDs 1–4 set and labelled

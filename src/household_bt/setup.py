@@ -16,9 +16,9 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='household_bot',
-    maintainer_email='dev@example.com',
-    description='Mission behavior tree of the household robot',
+    maintainer='Teleoperated and proud',
+    maintainer_email='noreply@github.com',
+    description='Mission behavior tree (py_trees) and tick-driven manipulation skill FSMs for Koda',
     license='Apache-2.0',
     tests_require=['pytest'],
     entry_points={

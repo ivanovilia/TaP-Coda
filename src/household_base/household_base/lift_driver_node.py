@@ -3,7 +3,7 @@
 Action  /lift/move (household_interfaces/MoveLift): absolute height or preset.
 Topic   /lift/height (std_msgs/Float32): metres above the bottom limit, 5 Hz.
 Topic   /lift/joint_states (JointState "lift_joint") for robot_state_publisher.
-Topic   /base/estop (Bool, latched): sends "stop" (claude_test firmware) and
+Topic   /base/estop (Bool, latched): sends "stop" to lift_stepper_f411 and
         rejects new goals while latched.
 """
 

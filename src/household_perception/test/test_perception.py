@@ -1,4 +1,4 @@
-"""Unit tests for household_perception (pure Python + real bundled yolo26s_fp16.onnx)."""
+"""Unit tests for household_perception (pure Python + bundled YOLO11m-seg ONNX model)."""
 
 from __future__ import annotations
 

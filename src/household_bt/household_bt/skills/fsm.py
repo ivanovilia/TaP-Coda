@@ -1,7 +1,6 @@
-"""Tick-driven manipulation skills, ported from the so101-cell CellFSM
-(so101_cell/fsm.py) for the bimanual household robot.
+"""Tick-driven manipulation skill FSMs for the bimanual household robot.
 
-What is kept from CellFSM:
+Design properties:
   - the FSM is pure: no ROS, no clock, no hardware. Each tick the runner
     passes a Tick (time, status of the running arm action, grip reading) and
     gets back a Command, which the runner executes (here: ROS actions);
@@ -10,11 +9,10 @@ What is kept from CellFSM:
   - retries up to max_attempts, then ESCALATE with a human readable reason;
   - pause / go / park requests from the operator (voice or UI);
   - a move that does not finish within its timeout escalates.
-What changed:
   - commands are action-level (run the VLA policy with a task text, move to a
-    named pose, open/close the grippers) instead of per-tick joint targets:
-    the policy server and the arm stack stream the joints themselves;
-  - the skill ends in DONE (BT SUCCESS) or ESCALATE (BT FAILURE), so a
+    named pose, open/close the grippers) while the policy server and arm stack
+    stream the joint targets;
+  - the skill ends in DONE (BT SUCCESS) or ESCALATE (BT FAILURE), so the
     behavior tree decides what happens next (retry elsewhere, ask for help).
 """
 
@@ -224,7 +222,7 @@ class SkillFSM:
             self._retry_or_escalate(tick.t, None)
         return NONE
 
-    # ---- bookkeeping (same shape as CellFSM) -----------------------------
+    # ---- bookkeeping ------------------------------------------------------
     def _enter(self, state: str, t: float) -> None:
         self.events.append((t, f"{self.state or '-'} -> {state}"))
         self.state, self.since, self._fresh = state, t, True
@@ -266,7 +264,7 @@ class PickSkill(SkillFSM):
     """READY pose -> open grippers -> VLA policy "pick ..." -> verify grasp -> CARRY pose.
 
     A failed verify (or policy) opens the grippers over the same spot and retries,
-    like CellFSM's VERIFY fail -> MOVE_BOX_OVER -> OPEN -> next attempt.
+    like VERIFY fail -> MOVE_BOX_OVER -> OPEN -> next attempt.
     """
 
     def __init__(self, task_text: str, cfg: SkillConfig | None = None):
