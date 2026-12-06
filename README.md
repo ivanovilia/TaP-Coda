@@ -1,27 +1,31 @@
-# TaP-Coda — ветка `wakeword`
+# TaP-Coda — `wakeword` Branch
 
-Обучение и валидация модели стартового слова `Koda` на базе [openWakeWord](https://github.com/dscripka/openWakeWord). На Jetson Orin эта ветка не нужна: готовая модель `koda.onnx` уже лежит в ветке `main` (`ros2_ws/src/koda_wakeword/models/koda.onnx`).
+Training and validation pipeline for the `"Koda"` wakeword model based on [openWakeWord](https://github.com/dscripka/openWakeWord). This branch is not required on the Jetson Orin at runtime: the trained `koda.onnx` model is already checked into `main` at `ros2_ws/src/koda_wakeword/models/koda.onnx`.
 
-## Состав ветки
+## Contents
 
-| Файл | Назначение |
+| File | Description |
 | :--- | :--- |
-| `my_custom_model/koda.onnx` | Обученная ONNX-модель детектора слова `Koda` |
-| `my_model.yaml` | Параметры обучения openWakeWord (`n_samples: 1000`, `n_samples_val: 500`, `steps: 10000`, `max_negative_weight: 1500`) |
-| `train_local.py` | Локальная генерация синтетических клипов, аугментация и обучение модели на GPU |
-| `evaluate_model.py` | Проверка `koda.onnx` на позитивных и негативных примерах |
-| `openWakeWord_Koda.ipynb` | Блокнот обучения с логами этапов |
-| `test_generation.wav` | Контрольный аудиосемпл произношения `koda` (Piper TTS) |
-| `test_mic.py`, `run_mic_test.sh`, `run_mic_test.bat` | Локальная проверка срабатывания модели с микрофона без ROS 2 |
+| `my_custom_model/koda.onnx` | Trained ONNX wakeword model for `"Koda"` |
+| `my_model.yaml` | openWakeWord training config (`n_samples: 1000`, `n_samples_val: 500`, `steps: 10000`, `max_negative_weight: 1500`) |
+| `train_local.py` | Local synthetic clip generation, augmentation, and GPU training script |
+| `evaluate_model.py` | Evaluates `koda.onnx` on reference/test audio clips |
+| `openWakeWord_Koda.ipynb` | Training notebook with stage logs |
+| `test_generation.wav` | Reference Piper TTS pronunciation sample for `"koda"` |
+| `test_mic.py`, `run_mic_test.sh`, `run_mic_test.bat` | Standalone microphone test without ROS 2 |
 
-## Проверка модели локально
+## Local Verification
 
 ```bash
-# Проверка с микрофона (Linux / macOS)
+# Live microphone test (Linux / macOS)
 ./run_mic_test.sh
 
-# Валидация модели на тестовой выборке
+# Evaluate model on reference audio
 python3 evaluate_model.py
 ```
 
-После переобучения скопируйте обновлённый `my_custom_model/koda.onnx` в ветку `main` по пути `ros2_ws/src/koda_wakeword/models/koda.onnx` (и в `src/koda_wakeword/models/koda.onnx` ветки `ros2`).
+After retraining, copy the updated `my_custom_model/koda.onnx` to `ros2_ws/src/koda_wakeword/models/koda.onnx` on `main` (and `src/koda_wakeword/models/koda.onnx` on `ros2`).
+
+## License
+
+Licensed under the Apache License, Version 2.0. See [`LICENSE`](LICENSE) for details.

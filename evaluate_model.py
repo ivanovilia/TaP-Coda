@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Скрипт проверки и валидации обученной модели koda.onnx на:
-1. Контрольном голосовом семпле test_generation.wav
-2. Позитивных тестовых клипах (positive_test)
-3. Адверсариальных негативных тестовых клипах (negative_test)
+Validation script for the trained koda.onnx model against:
+1. Reference voice sample (test_generation.wav)
+2. Positive test clips (positive_test)
+3. Adversarial negative test clips (negative_test)
 """
 
 import glob

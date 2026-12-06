@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Локальный скрипт обучения модели openWakeWord для стартового слова "koda".
-Выполняет все 3 шага из ноутбука задания:
-1. Генерация проверочного голосового семпла (test_generation.wav) с помощью Piper TTS.
-2. Загрузка и конвертация фоновых шумов (AudioSet 16 кГц), импульсных откликов (MIT RIR) и предвычисленных признаков ACAV100M.
-3. Генерация синтетических клипов (--generate_clips), аугментация (--augment_clips) и обучение модели (--train_model) с экспортом в my_custom_model/koda.onnx.
+Local openWakeWord training script for the "koda" wakeword.
+Runs all three training stages:
+1. Generate reference voice sample (test_generation.wav) with Piper TTS.
+2. Download and convert background noise (AudioSet 16 kHz), room impulse responses (MIT RIR), and precomputed ACAV100M features.
+3. Generate synthetic clips (--generate_clips), augment clips (--augment_clips), and train/export the model (--train_model) to my_custom_model/koda.onnx.
 """
 
 import glob
@@ -65,7 +65,7 @@ def main():
         sys.path.append("piper-sample-generator/")
     from generate_samples import generate_samples
 
-    # Шаг 1: Генерация голосового семпла для стартового слова "koda"
+    # Step 1: Generate reference voice sample for the "koda" wakeword
     target_word = "koda"
     generate_samples(
         text=target_word,
@@ -79,7 +79,7 @@ def main():
         file_names=["test_generation.wav"],
     )
 
-    # Шаг 2: Подготовка импульсных откликов MIT RIR и фонового шума AudioSet 16 кГц
+    # Step 2: Prepare MIT RIR impulse responses and AudioSet 16 kHz background noise
     mit_rirs_dir = workdir / "mit_rirs"
     mit_rirs_dir.mkdir(exist_ok=True)
     if len(list(mit_rirs_dir.glob("*.wav"))) < 200:
@@ -103,7 +103,7 @@ def main():
         with ProcessPoolExecutor() as ex:
             list(tqdm(ex.map(convert_flac_file, flac_files), total=len(flac_files)))
 
-    # Шаг 3: Формирование конфигурации и обучение модели
+    # Step 3: Build training configuration and train the model
     with open("openwakeword/examples/custom_model.yml", "r", encoding="utf-8") as f:
         config = yaml.load(f.read(), yaml.Loader)
 

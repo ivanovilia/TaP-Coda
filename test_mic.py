@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Быстрый запуск проверки стартового слова "Koda" с микрофона ПК.
+Quick standalone microphone test for the "Koda" wakeword model.
 """
 import sys
 from pathlib import Path
