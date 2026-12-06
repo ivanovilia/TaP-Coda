@@ -3,7 +3,7 @@
 <package format="3">
   <name>koda_wakeword</name>
   <version>0.1.0</version>
-  <description>openWakeWord custom wake word ("Koda") detection node for the Koda household robot</description>
+  <description>Offline voice HRI stack for Coda: openWakeWord ("Coda"), Vosk English ASR, and Kokoro-82M TTS</description>
   <maintainer email="noreply@github.com">Teleoperated and proud</maintainer>
   <license>Apache-2.0</license>
 

@@ -26,11 +26,11 @@ setup(
     version='0.1.0',
     packages=find_packages(exclude=['test']),
     data_files=data_files,
-    install_requires=['setuptools', 'numpy', 'openwakeword', 'onnxruntime', 'vosk'],
+    install_requires=['setuptools', 'numpy', 'scipy', 'openwakeword', 'onnxruntime', 'vosk'],
     zip_safe=True,
     maintainer='Teleoperated and proud',
     maintainer_email='noreply@github.com',
-    description='openWakeWord custom wake word ("Koda") + Vosk offline English ASR node for the Koda robot',
+    description='Offline voice HRI stack for Coda: openWakeWord ("Coda"), Vosk English ASR, and Kokoro-82M TTS',
     license='Apache-2.0',
     extras_require={
         'test': [
@@ -41,6 +41,8 @@ setup(
         'console_scripts': [
             'wakeword_node = koda_wakeword.wakeword_node:main',
             'test_wakeword = koda_wakeword.test_wakeword:main',
+            'tts_node = koda_wakeword.tts_node:main',
+            'mock_robot_node = koda_wakeword.mock_robot_node:main',
         ],
     },
 )

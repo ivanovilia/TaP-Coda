@@ -18,7 +18,7 @@ setup(
     zip_safe=True,
     maintainer='Teleoperated and proud',
     maintainer_email='noreply@github.com',
-    description='Mission behavior tree (py_trees) and tick-driven manipulation skill FSMs for Koda',
+    description='Mission behavior tree (py_trees) and tick-driven manipulation skill FSMs for Coda',
     license='Apache-2.0',
     tests_require=['pytest'],
     entry_points={

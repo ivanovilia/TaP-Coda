@@ -1,8 +1,8 @@
 """The mission behavior tree of the household robot.
 
-Koda (Selector, reactive)
+Coda (Selector, reactive)
  |- E-stop        : E-stop? -> Hold                        (while /base/estop is latched)
- |- Stop          : Stop requested? -> Stop everything     ("Koda, stop")
+ |- Stop          : Stop requested? -> Stop everything     ("Coda, stop")
  |- Task          : Has task? -> Outcome
  |                    |- Execute: Dispatch -> Task done
  |                    `- Task failed
@@ -97,7 +97,7 @@ def build(ctx: MissionContext, cfg: TreeConfig | None = None, skill_cfg: SkillCo
                sel("Outcome", seq("Execute", dispatch, bh.FinishTask(ctx, True)), bh.FinishTask(ctx, False),
                    memory=True),
                memory=False)
-    root = sel("Koda",
+    root = sel("Coda",
                seq("E-stop", bh.EStopActive(ctx), bh.StopAll(ctx, hold=True), memory=False),
                seq("Stop", bh.StopRequested(ctx), bh.StopAll(ctx), memory=False),
                task,

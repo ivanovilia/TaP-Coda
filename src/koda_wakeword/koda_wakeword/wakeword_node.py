@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """
-ROS 2 node for real-time "Koda" wake word detection (openWakeWord) +
-offline English command recognition (Vosk) for the Koda household robot.
+ROS 2 node for real-time "Coda" wake-word detection (openWakeWord) +
+offline English command recognition (Vosk) for the Coda domestic service robot.
 
 Supports:
-1. Direct microphone capture (via sounddevice or PyAudio) at 16 kHz, 16-bit mono PCM (1280-sample / 80 ms chunks).
+1. Direct microphone capture (sounddevice or PyAudio) at 16 kHz, 16-bit mono PCM (1280-sample / 80 ms chunks).
 2. ROS 2 topic subscription (/audio/raw, std_msgs/msg/Int16MultiArray) when use_microphone=False.
 
 Publishes:
-- /koda/wakeword_detected (std_msgs/msg/Bool): True when "Koda" wake word is triggered
+- /koda/wakeword_detected (std_msgs/msg/Bool): True when "Coda" wake word triggers
 - /koda/wakeword_score    (std_msgs/msg/Float32): Current confidence score [0.0 .. 1.0]
 - /koda/wakeword_event    (std_msgs/msg/String): JSON payload with timestamp, score, and model info
 - /koda/voice_command     (std_msgs/msg/String): Recognized English command text after wake word
-- /koda/voice_intent      (std_msgs/msg/String): JSON payload with text, parsed robot intent, and timestamp
+- /koda/voice_intent      (std_msgs/msg/String): JSON payload with text, parsed intent, reply, action, params, timestamp
+- /koda/say               (std_msgs/msg/String): Optional direct TTS reply when publish_say=True
 """
 
 import json
@@ -30,7 +31,7 @@ from vosk import Model as VoskModel, SetLogLevel
 
 from koda_wakeword.test_wakeword import (
     create_vosk_recognizer,
-    parse_robot_intent,
+    parse_robot_intent_detailed,
     resolve_default_model_path,
     resolve_default_vosk_path,
     strip_wakeword_prefix,
@@ -47,7 +48,7 @@ class KodaWakeWordNode(Node):
         self.declare_parameter('vosk_model_path', '')
         self.declare_parameter('enable_asr', True)
         self.declare_parameter('use_grammar', False)
-        self.declare_parameter('command_timeout_sec', 5.0)
+        self.declare_parameter('command_timeout_sec', 3.0)
         self.declare_parameter('threshold', 0.5)
         self.declare_parameter('cooldown_sec', 2.0)
         self.declare_parameter('sample_rate', 16000)
@@ -55,6 +56,7 @@ class KodaWakeWordNode(Node):
         self.declare_parameter('use_microphone', True)
         self.declare_parameter('audio_device_index', -1)
         self.declare_parameter('enable_speex_ns', False)
+        self.declare_parameter('publish_say', False)
 
         model_path = self.get_parameter('model_path').get_parameter_value().string_value
         if not model_path:
@@ -76,6 +78,7 @@ class KodaWakeWordNode(Node):
         self.use_microphone = bool(self.get_parameter('use_microphone').value)
         self.audio_device_index = int(self.get_parameter('audio_device_index').value)
         self.enable_speex_ns = bool(self.get_parameter('enable_speex_ns').value)
+        self.publish_say = bool(self.get_parameter('publish_say').value)
 
         if not os.path.exists(self.model_path):
             self.get_logger().error(f'Wake word model file not found: {self.model_path}')
@@ -114,6 +117,7 @@ class KodaWakeWordNode(Node):
         self.pub_event = self.create_publisher(String, '/koda/wakeword_event', 10)
         self.pub_command = self.create_publisher(String, '/koda/voice_command', 10)
         self.pub_intent = self.create_publisher(String, '/koda/voice_intent', 10)
+        self.pub_say = self.create_publisher(String, '/koda/say', 10)
 
         self.audio_queue: queue.Queue = queue.Queue(maxsize=50)
         self.stream = None
@@ -131,7 +135,7 @@ class KodaWakeWordNode(Node):
             self.get_logger().info('Listening for 16 kHz PCM audio on topic /audio/raw')
 
         self.get_logger().info(
-            f'Koda voice node ready (wakeword="{self.model_key}", threshold={self.threshold:.2f}, '
+            f'Coda voice node ready (wakeword="Coda", model="{self.model_key}", threshold={self.threshold:.2f}, '
             f'ASR={"Vosk EN" if self.vosk_rec else "disabled"})'
         )
 
@@ -195,7 +199,7 @@ class KodaWakeWordNode(Node):
             self._process_pcm16_chunk(pcm16)
 
     def _publish_recognized_command(self, cmd_text: str, now: float):
-        intent = parse_robot_intent(cmd_text)
+        res = parse_robot_intent_detailed(cmd_text)
 
         cmd_msg = String()
         cmd_msg.data = cmd_text
@@ -204,12 +208,20 @@ class KodaWakeWordNode(Node):
         intent_msg = String()
         intent_msg.data = json.dumps({
             'text': cmd_text,
-            'intent': intent,
+            'intent': res.intent,
+            'reply': res.reply,
+            'action': res.action,
+            'params': res.params,
             'timestamp': round(now, 3),
         })
         self.pub_intent.publish(intent_msg)
 
-        self.get_logger().info(f'[COMMAND] "{cmd_text}" -> intent={intent}')
+        if self.publish_say and res.reply:
+            say_msg = String()
+            say_msg.data = res.reply
+            self.pub_say.publish(say_msg)
+
+        self.get_logger().info(f'[COMMAND] "{cmd_text}" -> intent={res.intent} reply="{res.reply}" action={res.action}')
 
     def _process_pcm16_chunk(self, pcm16: np.ndarray):
         now = time.time()
@@ -231,14 +243,14 @@ class KodaWakeWordNode(Node):
 
                 event_msg = String()
                 event_msg.data = json.dumps({
-                    'wakeword': 'koda',
+                    'wakeword': 'coda',
                     'model': self.model_key,
                     'score': round(score, 4),
                     'threshold': self.threshold,
                     'timestamp': round(now, 3),
                 })
                 self.pub_event.publish(event_msg)
-                self.get_logger().info(f'[WAKEWORD] "Koda" detected! score={score:.3f}')
+                self.get_logger().info(f'[WAKEWORD] "Coda" detected! score={score:.3f}')
 
                 if self.vosk_rec is not None:
                     self.vosk_rec.Reset()
@@ -266,7 +278,7 @@ class KodaWakeWordNode(Node):
                     self.last_partial_text = partial
                     self.last_partial_change_time = now
 
-                if self.last_partial_text and (now - self.last_partial_change_time) >= 1.0:
+                if self.last_partial_text and (now - self.last_partial_change_time) >= 0.8:
                     final_res = json.loads(self.vosk_rec.FinalResult())
                     cmd_text = strip_wakeword_prefix(final_res.get('text', '')) or self.last_partial_text
                     if cmd_text and cmd_text != '[unk]':

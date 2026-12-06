@@ -127,7 +127,7 @@ ros2 launch household_bt mission.launch.py sim:=true        # fake action server
 ros2 topic pub -1 /mission/command std_msgs/String "data: 'go to the kitchen'"
 ros2 topic echo /mission/status                             # active node + ASCII tree
 ```
-Tree: `Koda` selector → E-stop › Stop › Task (Dispatch → Finish) › Idle. Dispatch covers
+Tree: `Coda` selector → E-stop › Stop › Task (Dispatch → Finish) › Idle. Dispatch covers
 go home / go to place / come here / fetch (navigate → Pick FSM → navigate → Handover FSM) /
 step / turn / lift / gripper / wave / free-form language task (VLA policy). Pick and Handover
 are tick-driven skill FSMs with retry and escalation. A new

@@ -1,6 +1,6 @@
 # TaP-Coda — `ros2` Branch
 
-Standalone ROS 2 Humble workspace (Ubuntu 22.04 `aarch64` / `x86_64`) for the **Koda** (`household_bot` / `VLA_Bot`) domestic service robot. For the unified Jetson Orin workspace including manipulation packages, use the `main` branch.
+Standalone ROS 2 Humble workspace (Ubuntu 22.04 `aarch64` / `x86_64`) for the **Coda** (`household_bot` / `VLA_Bot`) domestic service robot. For the unified Jetson Orin workspace including manipulation packages, use the `main` branch.
 
 ## Packages in `src/`
 
@@ -10,10 +10,10 @@ Standalone ROS 2 Humble workspace (Ubuntu 22.04 `aarch64` / `x86_64`) for the **
 | `household_bot_description` | URDF model `VLA_Bot_FOR_URDF_V2.urdf` (16 joints) and 17 STL meshes |
 | `household_base` | 4WD swerve (`swerve_driver`, F767/v2/v1 protocols) and torso lift (`lift_driver`) drivers, `wheel_test` CLI |
 | `household_navigation` | Point-LIO bridge (`lio_odom_bridge`), EKF configs, Nav2 (MPPI Omni & RPP), `fine_align`, `save_location`, `poi_editor`, `pcd_to_map` |
-| `household_perception` | YOLO11m-seg segmentation on TensorRT and ONNX Runtime (`yolo_detector`, `yolo11m_seg_6class_v5_aux_fp16.onnx`), `clean_kitchen_table`, `grasp_bridge`, `dropoff_bridge`, 7-DOF SO-101 kinematics |
+| `household_perception` | YOLO11m-seg segmentation on TensorRT and ONNX Runtime (`yolo_detector`, `yolo11m_seg_6class_v5_aux_fp16.onnx`), `clean_kitchen_table`, `grasp_bridge`, `dropoff_bridge`, 6-DoF + gripper Extended SO-101 kinematics |
 | `household_bt` | Mission behavior tree (`mission_bt` via `py_trees`) and voice intent parser |
 | `household_bringup` | Launch files (`robot.launch.py`, `description.launch.py`, `handheld.launch.py`), sample map `maps/flat.yaml`, service scripts |
-| `koda_wakeword` | Offline `"Koda"` wake-word detector (`koda.onnx`, `openWakeWord`) and offline Vosk ASR (`vosk-model-small-en-us-0.15`) |
+| `koda_wakeword` | Offline `"Coda"` wake-word detector (`koda.onnx`, `openWakeWord`), offline Vosk ASR (`vosk-model-small-en-us-0.15`), and quantized Kokoro-82M TTS (`tts_node`) |
 | `vla_interfaces` | `RunPolicy` action interface |
 | `lerobot_ros2` | ROS 2 action server and client (`policy_action_server`, `policy_action_client`) for LeRobot policies |
 
@@ -47,8 +47,8 @@ src/household_bringup/scripts/stop_base.sh
 # Live TensorRT YOLO11m-seg detection with RealSense D435
 ros2 launch household_perception live_tensorrt.launch.py camera:=realsense use_depth:=true view:=false
 
-# Offline "Koda" wake-word & speech recognition
-ros2 launch koda_wakeword wakeword.launch.py threshold:=0.5
+# Offline "Coda" wake-word, speech recognition, and Kokoro-82M TTS
+ros2 launch koda_wakeword wakeword.launch.py threshold:=0.5 enable_tts:=true
 ```
 
 See `docs/` for detailed F767 navigation notes and troubleshooting.

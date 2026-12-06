@@ -2,6 +2,7 @@ import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
+from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
@@ -20,12 +21,17 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'model_path',
             default_value=default_model,
-            description='Path to the trained koda.onnx openWakeWord model',
+            description='Path to the trained openWakeWord ONNX model for "Coda"',
         ),
         DeclareLaunchArgument(
             'threshold',
             default_value='0.5',
             description='Wake word activation threshold [0.0..1.0]',
+        ),
+        DeclareLaunchArgument(
+            'enable_tts',
+            default_value='true',
+            description='Launch offline Kokoro-82M TTS speaker node on /koda/say',
         ),
         Node(
             package='koda_wakeword',
@@ -37,6 +43,19 @@ def generate_launch_description():
                 {
                     'model_path': LaunchConfiguration('model_path'),
                     'threshold': LaunchConfiguration('threshold'),
+                },
+            ],
+        ),
+        Node(
+            package='koda_wakeword',
+            executable='tts_node',
+            name='koda_tts_node',
+            output='screen',
+            condition=IfCondition(LaunchConfiguration('enable_tts')),
+            parameters=[
+                {
+                    'preset': 'coda_voice',
+                    'with_chime': True,
                 },
             ],
         ),
