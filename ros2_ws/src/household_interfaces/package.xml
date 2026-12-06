@@ -4,7 +4,7 @@
   <name>household_interfaces</name>
   <version>0.1.0</version>
   <description>Messages and actions for the household robot base, lift, arms and mission behavior tree</description>
-  <maintainer email="dev@example.com">household_bot</maintainer>
+  <maintainer email="noreply@github.com">Teleoperated and proud</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

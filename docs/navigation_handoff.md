@@ -1,6 +1,6 @@
 # F767 wheel feedback and navigation handoff
 
-29 November 2026. ROS 2 Humble checkout based on `95646ee` (`claude/nav-review-fixes`). Firmware checkout is `robocup-firmware` at `4f83df9`. Establish the exact flashed firmware revision before treating source timing as measured hardware behavior.
+29 November 2026. ROS 2 Humble bringup note (`95646ee`) paired with `swerve_base_f767` firmware (`4f83df9`). Establish the exact flashed firmware revision before treating source timing as measured hardware behavior.
 
 ## Evidence from the robot
 
@@ -21,7 +21,7 @@
 1. Capture the following topics together, starting stationary. During an operator-supervised run, also capture a short straight segment and a turn. Stop recording after the first fault or visible alignment drift. Check the first moving test on lifted wheels when changing low-level behavior.
 
    ```bash
-   source ~/household_bot/robocup-ros2/install/setup.bash
+   source ~/TaP-Coda/ros2_ws/install/setup.bash
    ros2 bag record /swerve/state /wheel_odom /lio_odom /odom /scan /tf /tf_static /cmd_vel /rosout
    ```
 

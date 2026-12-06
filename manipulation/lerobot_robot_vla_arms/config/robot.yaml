@@ -117,8 +117,8 @@ limits:
   units: degrees
   seeded: '2026-11-22'
   sources:
-    left_follower: /home/ilya/.cache/huggingface/lerobot/calibration/robots/extended_so101_follower/vla_follower_left.json
-    right_follower: /home/ilya/.cache/huggingface/lerobot/calibration/robots/extended_so101_follower/vla_follower_right.json
+    left_follower: ~/.cache/huggingface/lerobot/calibration/robots/extended_so101_follower/vla_follower_left.json
+    right_follower: ~/.cache/huggingface/lerobot/calibration/robots/extended_so101_follower/vla_follower_right.json
   joints:
     left_base_pan:
     - -48.714

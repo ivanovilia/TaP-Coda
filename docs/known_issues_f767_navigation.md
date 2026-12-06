@@ -5,8 +5,8 @@ This file is a working note from two days of robot testing on the navigation lap
 | Item | Value |
 |---|---|
 | Robot | NUCLEO‑F767ZI swerve base, Unitree L2 lidar, SO‑101 arms |
-| Firmware | `robocup-firmware` `072c69e` (`claude/f767-rs485-guard`, on top of `d21603e`), flashed and verified (0 warnings) |
-| ROS | `robocup-ros2` `feat/ros2-household-bot-packages` at `d199c44` (+ this doc commit) |
+| Firmware | `swerve_base_f767` (`firmware` branch, `072c69e` on top of `d21603e`), flashed and verified (0 warnings) |
+| ROS | `ros2_ws` (`d199c44`) |
 | Speed | Tests ran in slow mode (0.10 m/s, 0.30 rad/s) with an operator at the e‑stop |
 | Data | Bags are in `~/nav_bags/`; launch logs are in `~/nav_logs/` and `~/.ros/log/` |
 
@@ -51,7 +51,7 @@ Two separate faults had overlapped:
    - Live SWD SRAM counter reads on `d21603e` during a 27.3 s floor load test (`±8 cm` fwd/back + `±25°` turns ×3 at 15 RPM, both 120 Ω bus terminators confirmed present, `USART2 BRR=469` → `115,139 baud`):
      - **100% of all failures were `ddsm_rx_silent`** (`short=0`, `invalid=0`, `line_err=0`, `servo_timeouts=0`, `reply_us_max = 2243–2254 µs`).
      - Before (`d21603e`): `ID 1..4` silent = `6, 16, 9, 4` (35 total, 0.63%, `max_run = [1, 2, 1, 1]`, `cyc_fb = 12.25 ms`).
-     - After (`072c69e`, branch `claude/f767-rs485-guard`): added `DDSM_INTER_FRAME_US = 500 µs` turnaround guard, `PD6` (`USART2_RX`) `GPIO_PULLUP`, `DDSM_RX_TIMEOUT_US = 3200 µs`, and at most **1 immediate retry per 20 ms cycle** while elapsed `< 15.5 ms` (`ddsm_rx_retry_ok[4]` counter added).
+     - After (`072c69e`, RS‑485 turnaround guard): added `DDSM_INTER_FRAME_US = 500 µs` turnaround guard, `PD6` (`USART2_RX`) `GPIO_PULLUP`, `DDSM_RX_TIMEOUT_US = 3200 µs`, and at most **1 immediate retry per 20 ms cycle** while elapsed `< 15.5 ms` (`ddsm_rx_retry_ok[4]` counter added).
      - Result on the same 27.3 s load test: **25/25** first‑attempt silent misses (`ID 1..4`: `2, 9, 8, 6`) succeeded 3.5 ms later on immediate retry → **`ddsm_timeouts = 0`, `0/5484` host‑visible invalid flags**, `reply_us_max = 2182–2229 µs`, `control_cycle_max = 17.32 ms` (< 20 ms), `servo_timeouts = 0`.
      - Post‑drive 15 s idle: `764/764` ok, `0` silent, `0` retries on all 4 motors.
    - **Hardware takeaway:** 25/25 retries answering in ≤2.2 ms just 3.5 ms later rules out motor brownouts and points to the **auto‑direction RS‑485 adapter** occasionally clipping TX start bits. Switching to a **manual DE/RE transceiver wired to PD4** (already driven by `rs485_tx()`) is the permanent hardware upgrade whenever convenient. First‑attempt misses still increment `ddsm_rx_silent` so hardware health stays visible, and real multi‑cycle dropouts still fail the retry and clear `SP_MOD_DDSM_OK`.
@@ -137,18 +137,18 @@ The 7 cm back‑up recovery checks the local costmap, which behind the robot onl
 
 ---
 
-## Fixed (merged into `feat/ros2-household-bot-packages` + pushed firmware branch)
+## Fixed
 
-| Repo / Commit | Fix | Result |
+| Subsystem / Revision | Fix | Result |
 |---|---|---|
-| `robocup-firmware` `072c69e` (`claude/f767-rs485-guard`) | 500 µs RS‑485 inter‑frame guard, `PD6` RX pull‑up, 3200 µs timeout, bounded 1× immediate DDSM retry (`ddsm_rx_retry_ok`) | 25/25 transient silent misses recovered in 3.5 ms; **0/5484** host‑visible invalid flags; `cyc_max = 17.32 ms` (< 20 ms); 0 servo timeouts |
-| `robocup-ros2` `dc73a6b` | Driver rides through motor reply gaps up to 0.1 s (`ddsm_feedback_tolerance_s`). Motor error codes still stop at once. | 0 stop warnings on isolated 1–2 frame gaps |
-| `robocup-ros2` `8ad104d` | EKF heading from wheel turn rate; Point‑LIO as weak differential `x/y` (`pose_cov_xy: 0.05`); wheel twist variance `0.01` | `/odom` after turns `+94.5° / −91.7°` vs wheels `+95.9° / −92.9°` (LIO was `+76° / −62°`) |
-| `robocup-ros2` `31c8a1c` | Nav2 lifecycle bond timeout `4 → 10 s` | Localization starts reliably alongside Point‑LIO and RViz |
-| `robocup-ros2` `2e40e91` | Measured footprint (front 0.42 m tucked / 0.50 m `footprint_arms_out.yaml`, rear 0.20 m), inflation scaling 8 / radius 0.55 m, MPPI 1000×40 no‑reverse 0.05 m margin, 7 cm `BackUp` recovery, slow mode (`base_slow.yaml`, `nav2_slow.yaml`) | Tight spot: 9/10 goals succeeded, 1 collision stop (vs 198 with RPP) |
-| `robocup-ros2` `4810585` | Rolling 10×10 m global costmap in `slam_nav`; velocity smoother `min vx = -0.05` for `BackUp` | Fixed "start position is off the global costmap" and clipped back‑up recovery |
-| `robocup-ros2` `0deb8be` | Footprint width increased from 0.40 m to 0.42 m (`±0.21 m`) in both costmaps and `footprint_arms_out.yaml` | Matches real chassis width |
-| `robocup-ros2` `d199c44` | `SwerveKinematics.forward_subset()` + never go silent on `/wheel_odom` (3‑wheel fallback on 1‑motor fault; zero twist with `dt=0` on ≥2 offline or >0.5 s serial loss) | Prevents `base_ekf` from integrating stale velocity and blowing up the SLAM map on a motor dropout or e‑stop |
+| `firmware` (`072c69e`) | 500 µs RS‑485 inter‑frame guard, `PD6` RX pull‑up, 3200 µs timeout, bounded 1× immediate DDSM retry (`ddsm_rx_retry_ok`) | 25/25 transient silent misses recovered in 3.5 ms; **0/5484** host‑visible invalid flags; `cyc_max = 17.32 ms` (< 20 ms); 0 servo timeouts |
+| `ros2_ws` (`dc73a6b`) | Driver rides through motor reply gaps up to 0.1 s (`ddsm_feedback_tolerance_s`). Motor error codes still stop at once. | 0 stop warnings on isolated 1–2 frame gaps |
+| `ros2_ws` (`8ad104d`) | EKF heading from wheel turn rate; Point‑LIO as weak differential `x/y` (`pose_cov_xy: 0.05`); wheel twist variance `0.01` | `/odom` after turns `+94.5° / −91.7°` vs wheels `+95.9° / −92.9°` (LIO was `+76° / −62°`) |
+| `ros2_ws` (`31c8a1c`) | Nav2 lifecycle bond timeout `4 → 10 s` | Localization starts reliably alongside Point‑LIO and RViz |
+| `ros2_ws` (`2e40e91`) | Measured footprint (front 0.42 m tucked / 0.50 m `footprint_arms_out.yaml`, rear 0.20 m), inflation scaling 8 / radius 0.55 m, MPPI 1000×40 no‑reverse 0.05 m margin, 7 cm `BackUp` recovery, slow mode (`base_slow.yaml`, `nav2_slow.yaml`) | Tight spot: 9/10 goals succeeded, 1 collision stop (vs 198 with RPP) |
+| `ros2_ws` (`4810585`) | Rolling 10×10 m global costmap in `slam_nav`; velocity smoother `min vx = -0.05` for `BackUp` | Fixed "start position is off the global costmap" and clipped back‑up recovery |
+| `ros2_ws` (`0deb8be`) | Footprint width increased from 0.40 m to 0.42 m (`±0.21 m`) in both costmaps and `footprint_arms_out.yaml` | Matches real chassis width |
+| `ros2_ws` (`d199c44`) | `SwerveKinematics.forward_subset()` + never go silent on `/wheel_odom` (3‑wheel fallback on 1‑motor fault; zero twist with `dt=0` on ≥2 offline or >0.5 s serial loss) | Prevents `base_ekf` from integrating stale velocity and blowing up the SLAM map on a motor dropout or e‑stop |
 
 ## How to run
 

@@ -197,8 +197,8 @@ def lift(ctx, preset: str):
 
 
 class RunSkill(CtxBehaviour):
-    """Adapter: steps a pure SkillFSM (ported from so101-cell's CellFSM) every
-    BT tick and executes the Commands it returns through the backend.
+    """Adapter: steps a pure SkillFSM every BT tick and executes the Commands
+    it returns through the backend.
     DONE -> SUCCESS, ESCALATE -> FAILURE (reason in ctx.detail)."""
 
     def __init__(self, name: str, ctx, factory: Callable[[MissionContext], SkillFSM]):

@@ -1,75 +1,75 @@
-# Шпаргалка запуска и калибровки на Jetson Orin
+# Jetson Orin Operations & Calibration Cheat Sheet
 
-Рабочие команды для повседневных тестов робота **VLA_Bot** на **NVIDIA Jetson Orin**. Во всех ROS 2 терминалах сначала выполните `source_robot` (функция добавляется в `~/.bashrc` скриптом `scripts/setup_jetson_orin.sh`).
+Daily commands for running and calibrating **Koda** (`VLA_Bot`) on **NVIDIA Jetson Orin 16 GB**. In every new ROS 2 terminal, run `source_robot` first (installed in `~/.bashrc` by `scripts/setup_jetson_orin.sh`).
 
-Режим питания Jetson на максимум:
+Enable maximum Jetson performance mode:
 
 ```bash
 sudo nvpmodel -m 0 && sudo jetson_clocks
 nvpmodel -q
 ```
 
-Правило работы с камерой RealSense D435: не запускайте `live_detection.launch.py` одновременно с `clean_kitchen_table`, `grasp_bridge` или `can_grasp_dataset/run.sh infer` — USB-интерфейс D435 держит только один процесс.
+**RealSense D435 exclusive-access rule:** do not run `live_detection.launch.py` concurrently with `clean_kitchen_table`, `grasp_bridge`, or `can_grasp_dataset/run.sh infer` — only one process can own the D435 USB interface at a time.
 
-## 1. Аварийная остановка и парковка рук
+## 1. Emergency Stop and Arm Parking
 
-| Действие | Команда |
+| Action | Command |
 | :--- | :--- |
-| Включить E-Stop базы и лифта | `ros2_ws/src/household_bringup/scripts/stop_base.sh` |
-| Снять E-Stop | `ros2_ws/src/household_bringup/scripts/stop_base.sh release` |
-| Остановить миссию или руки | `Ctrl+C` в терминале (снимает момент с сервоприводов) |
-| Припарковать руку в `HOME` с открытием схвата | `cd manipulation/can_grasp_dataset && ./run.sh scripts/park_arm.py --arm right --open` |
-| Припарковать руку в `HOME`, сохранив хват | `cd manipulation/can_grasp_dataset && ./run.sh scripts/park_arm.py --arm right` |
-| Немедленно снять момент (придерживайте руку) | `cd manipulation/can_grasp_dataset && ./run.sh scripts/park_arm.py --arm right --torque-off` |
-| Развести обе руки в `SCAN_WIDE` и удерживать | `cd manipulation/can_grasp_dataset && ./run.sh scripts/spread_arms.py --hold` |
+| Engage base & lift E-Stop | `ros2_ws/src/household_bringup/scripts/stop_base.sh` |
+| Release E-Stop | `ros2_ws/src/household_bringup/scripts/stop_base.sh release` |
+| Stop mission or arms | `Ctrl+C` in terminal (disables servo torque) |
+| Park arm at `HOME` and open gripper | `cd manipulation/can_grasp_dataset && ./run.sh scripts/park_arm.py --arm right --open` |
+| Park arm at `HOME` keeping grip | `cd manipulation/can_grasp_dataset && ./run.sh scripts/park_arm.py --arm right` |
+| Disable torque immediately (support arm!) | `cd manipulation/can_grasp_dataset && ./run.sh scripts/park_arm.py --arm right --torque-off` |
+| Spread both arms to `SCAN_WIDE` and hold | `cd manipulation/can_grasp_dataset && ./run.sh scripts/spread_arms.py --hold` |
 
-Для левой руки передайте `--arm left`.
+Pass `--arm left` for the left manipulator.
 
-## 2. Картографирование, навигация и POI
+## 2. Mapping, Navigation, and POIs
 
-### Съёмка новой карты
+### Recording a New Map
 
 ```bash
-# Терминал 1 (Jetson) — база F767 + L2 + Point-LIO + SLAM Toolbox:
+# Terminal 1 (Jetson) — F767 base + Unitree L2 + Point-LIO + SLAM Toolbox:
 ros2_ws/src/household_bringup/scripts/manual_mapping.sh start rviz:=false
 
-# Терминал 2 (Jetson) — ручное вождение и автосохранение карты по Ctrl+C:
+# Terminal 2 (Jetson) — keyboard teleop and auto-save on Ctrl+C:
 ros2_ws/src/household_bringup/scripts/manual_mapping.sh drive
 
-# Ноутбук (при необходимости) — удалённый RViz2:
+# Laptop (optional) — remote RViz2:
 bash scripts/rviz_remote.sh
 ```
 
-Либо сохранить карту вручную в любой момент:
+Save the map manually at any time:
 
 ```bash
 ros2 run nav2_map_server map_saver_cli -f ~/household_maps/test_map --fmt pgm --free 0.196 --occ 0.65
 ```
 
-### Навигация по сохранённой карте (MPPI Omni)
+### Saved-Map Navigation (MPPI Omni)
 
 ```bash
-# Терминал 1 (Jetson):
+# Terminal 1 (Jetson):
 ros2 launch household_bringup robot.launch.py \
   mode:=navigation base_profile:=f767 controller:=omni \
   map:=$HOME/household_maps/test_map.yaml rviz:=false
 
-# Изменение отступа footprint (по умолчанию 0.05 м):
+# Override footprint padding (default 0.05 m):
 ros2 launch household_bringup robot.launch.py \
   mode:=navigation base_profile:=f767 controller:=omni \
   map:=$HOME/household_maps/test_map.yaml footprint_padding:=0.03 rviz:=false
 
-# Резервный контроллер Regulated Pure Pursuit (только движение вперёд):
+# Fallback Regulated Pure Pursuit controller (forward-only):
 ros2 launch household_bringup robot.launch.py \
   mode:=navigation base_profile:=f767 controller:=demo \
   map:=$HOME/household_maps/test_map.yaml rviz:=false
 ```
 
-После запуска навигации задайте начальную позу в RViz кнопкой **2D Pose Estimate**.
+After launch, set the robot's initial pose in RViz using **2D Pose Estimate**.
 
-### Точки интереса (`~/household_maps/locations.yaml`)
+### Points of Interest (`~/household_maps/locations.yaml`)
 
-Подведите робота в нужную точку с клавиатуры, остановите телеоп и сохраните POI:
+Drive the robot to each location, stop teleop, and record the POI:
 
 ```bash
 ros2 run household_navigation save_location home
@@ -78,7 +78,7 @@ ros2 run household_navigation save_location sink          --xy-tol 0.04  --yaw-t
 ros2 run household_navigation save_location trash_bin     --xy-tol 0.04  --yaw-tol-deg 3.0
 ```
 
-Проверка переезда и точной доводки (Stage-1 Nav2 + Stage-2 swerve fine-dock):
+Verify navigation and fine-docking (Stage-1 Nav2 + Stage-2 swerve fine alignment):
 
 ```bash
 python3 scripts/visit_poi.py --list
@@ -86,47 +86,47 @@ python3 scripts/visit_poi.py kitchen_table
 python3 scripts/visit_poi.py sink trash_bin home
 ```
 
-Боковой стрейф с контролем препятствий по `/scan` (`+` влево, `-` вправо, метры):
+Lateral strafe with `/scan` obstacle checking (`+` left, `-` right, meters):
 
 ```bash
 ros2 run household_navigation fine_align --strafe 0.15
 ros2 run household_navigation fine_align --strafe -0.15
 ```
 
-## 3. Детекция YOLO11m-seg (TensorRT / ONNX)
+## 3. YOLO11m-seg Detection (TensorRT / ONNX)
 
 ```bash
-# Одноразовая сборка TensorRT FP16 .engine в ~/.cache/household_perception/:
+# One-time TensorRT FP16 .engine build in ~/.cache/household_perception/:
 ros2 run household_perception build_trt_engine --workspace-mb 512
 
-# Сборка .engine под отдельный файл весов (например v6):
+# Build .engine for a custom weights file (e.g. v6):
 ros2 run household_perception build_trt_engine \
   --onnx ros2_ws/src/household_perception/weights/yolo11m_seg_6class_v6_aux_fp16.onnx \
   --workspace-mb 512
 
-# Онлайн-детекция с RealSense D435 без GUI на Jetson:
+# Headless live detection on Jetson with RealSense D435:
 ros2 launch household_perception live_tensorrt.launch.py camera:=realsense use_depth:=true view:=false
 
-# Просмотр /perception/debug_image с ноутбука:
+# View /perception/debug_image from a laptop:
 bash scripts/view_yolo_remote.sh
 ```
 
-## 4. Калибровка рук, позы и траектории сброса
+## 4. Arm Calibration, Named Poses, and Drop-Off Trajectories
 
-Все команды выполняются из `manipulation/can_grasp_dataset/`:
+Run these commands from `manipulation/can_grasp_dataset/`:
 
 ```bash
 cd manipulation/can_grasp_dataset
 ```
 
-Запись лимитов суставов из калибровки LeRobot (`~/.cache/huggingface/lerobot/calibration/`) в `config/arm_*.yaml`:
+Seed joint safety limits from LeRobot calibration (`~/.cache/huggingface/lerobot/calibration/`) into `config/arm_*.yaml`:
 
 ```bash
 ./run.sh scripts/seed_safety_limits.py --arm right --write
 ./run.sh scripts/seed_safety_limits.py --arm left  --write
 ```
 
-Калибровка порогов схвата под `can`, `cup`, `bowl`:
+Calibrate gripper thresholds for `can`, `cup`, and `bowl`:
 
 ```bash
 ./run.sh scripts/calibrate_gripper.py --arm right --object can  --repeats 5
@@ -135,14 +135,14 @@ cd manipulation/can_grasp_dataset
 ./run.sh scripts/calibrate_gripper.py --arm left  --object can  --repeats 5
 ```
 
-Запись именованных поз вручную со снятым моментом (лидер-рука не нужна; удерживайте руку и жмите `Enter`, `s` — пропуск):
+Record named poses by hand with torque disabled (no leader arm required; hold the arm and press `Enter`, `s` skips):
 
 ```bash
 ./run.sh scripts/record_pose.py --arm right --teach --force HOME PICK_START SCAN_WIDE TRANSPORT_CAN TRANSPORT_CUP TRANSPORT_BOWL
 ./run.sh scripts/record_pose.py --arm left  --teach --force HOME PICK_START SCAN_WIDE TRANSPORT_CAN TRANSPORT_CUP TRANSPORT_BOWL
 ```
 
-Запись и проверка траекторий сброса в `config/trajectories/<name>.json` (клавиши: `Enter`/`c` — точка переноса, `v` — вертикально, `o` — раскрыть схват, `e` — быстрый возврат пустой руки, `h` — добавить `HOME` и сохранить, `u` — отмена точки, `q` — выход):
+Record and verify drop-off trajectories in `config/trajectories/<name>.json` (keys: `Enter`/`c` carry waypoint, `v` vertical, `o` open gripper, `e` fast empty return, `h` append `HOME` and save, `u` undo waypoint, `q` quit):
 
 ```bash
 ./run.sh scripts/record_trajectory.py --arm right --name sink_right --force
@@ -150,16 +150,16 @@ cd manipulation/can_grasp_dataset
 ./run.sh scripts/record_trajectory.py --arm right --name bin_right  --force
 ./run.sh scripts/record_trajectory.py --arm left  --name bin_left   --force
 
-# Проверка по лимитам без движения:
+# Validate against joint limits without motion:
 ./run.sh scripts/exec_waypoints.py --arm right --name sink_right --dry-run
 
-# Воспроизведение на роботе:
+# Execute on the robot:
 ./run.sh scripts/exec_waypoints.py --arm right --name sink_right
 ```
 
-## 5. Отдельная проверка ACT-политик и мостов
+## 5. Standalone ACT Policy & Bridge Tests
 
-Остановите live-детекцию YOLO перед запуском:
+Stop live YOLO detection before running:
 
 ```bash
 cd manipulation/can_grasp_dataset
@@ -170,9 +170,9 @@ cd manipulation/can_grasp_dataset
 ./run.sh infer --no-hud --arm left  --object bowl --model ~/outputs/bowl_left_v1
 ```
 
-Клавиши в терминале `infer --no-hud`: `Enter` — старт/повтор, `o` — открыть схват, `s` — `PICK_START`, `h` — `HOME`, `q` — выход со снятием момента.
+Terminal keys in `infer --no-hud`: `Enter` start/retry, `o` open gripper, `s` move to `PICK_START`, `h` move to `HOME`, `q` quit and disable torque.
 
-Отдельная проверка сканирования, захвата и сброса через ROS 2 мосты:
+Standalone ROS 2 bridge checks:
 
 ```bash
 ros2 run household_perception grasp_bridge --scan-only --frames 4
@@ -181,36 +181,36 @@ ros2 run household_perception dropoff_bridge --arm right --object bowl --scan-on
 ros2 run household_perception dropoff_bridge --arm right --object bowl --mode trajectory
 ```
 
-## 6. Автономная уборка стола (`clean_kitchen_table`)
+## 6. Autonomous Table Cleanup (`clean_kitchen_table`)
 
-1. В терминале 1 на Jetson запустите навигацию (`robot.launch.py mode:=navigation base_profile:=f767 controller:=omni`) и задайте начальную позу в RViz.
-2. В терминале 2 на Jetson выполните проверку и запуск миссии:
+1. Terminal 1 on Jetson: launch navigation (`robot.launch.py mode:=navigation base_profile:=f767 controller:=omni`) and set the initial pose in RViz.
+2. Terminal 2 on Jetson: run preflight and mission:
 
 ```bash
-# Предполётная проверка без движения:
+# Dry-run preflight (no motion):
 ros2 run household_perception clean_kitchen_table --dry-run
 
-# Тест на один предмет одной рукой:
+# Single-object single-arm test:
 ros2 run household_perception clean_kitchen_table --single-hand --max-objects 1
 
-# Полный цикл уборки стола (перенос двумя руками, до 3 предметов):
+# Full cleanup loop (dual-arm transport, up to 3 objects):
 ros2 run household_perception clean_kitchen_table --max-objects 3
 
-# Ожидание команды из ROS 2 (/mission/command):
+# Listen for trigger on /mission/command:
 ros2 run household_perception clean_kitchen_table --listen
-# Отправка команды из другого терминала:
+# Trigger from another terminal:
 ros2 topic pub --once /mission/command std_msgs/msg/String "{data: 'clean_kitchen_table'}"
 ```
 
-Основные флаги: `--single-hand`, `--max-objects N`, `--skip-initial-nav`, `--no-strafe`, `--search-strafes 4`, `--search-step-m 0.18`, `--table-backup-m 0.10`, `--verify-pick`, `--no-return-home`, `--dropoff-mode {trajectory,ik,auto}`.
+Key flags: `--single-hand`, `--max-objects N`, `--skip-initial-nav`, `--no-strafe`, `--search-strafes 4`, `--search-step-m 0.18`, `--table-backup-m 0.10`, `--verify-pick`, `--no-return-home`, `--dropoff-mode {trajectory,ik,auto}`.
 
-## 7. Основные конфиги
+## 7. Key Configuration Files
 
-| Файл | За что отвечает |
+| File | Purpose |
 | :--- | :--- |
-| `ros2_ws/src/household_perception/config/table_demo.yaml` | Пути к ACT-чекпоинтам, `num_steps`/`hz_rate`, лимиты стрейфа, порог `sink_conf_threshold: 0.47`, `yolo_model`, траектории сброса |
-| `ros2_ws/src/household_base/config/base_f767.yaml` | Порт F767, порядок колёс, геометрия шасси и watchdog |
-| `ros2_ws/src/household_base/config/base_slow.yaml` | Ограничения скорости и ускорения базы (`0.16 м/с`, `0.45 рад/с`) |
-| `ros2_ws/src/household_navigation/config/nav2_slow.yaml` | Скорости MPPI Omni и заднего хода (`vx_min: -0.08`, `vy_max: 0.14`) |
-| `manipulation/can_grasp_dataset/config/arm_right.yaml` и `arm_left.yaml` | Порты рук, лимиты суставов, пороги схвата и именованные позы |
-| `~/household_maps/locations.yaml` | Координаты точек POI (`home`, `kitchen_table`, `sink`, `trash_bin`) и допуски парковки |
+| `ros2_ws/src/household_perception/config/table_demo.yaml` | ACT checkpoint paths, `num_steps`/`hz_rate`, strafe limits, `sink_conf_threshold: 0.47`, `yolo_model`, drop-off trajectories |
+| `ros2_ws/src/household_base/config/base_f767.yaml` | F767 port, wheel ID order, chassis geometry, watchdog |
+| `ros2_ws/src/household_base/config/base_slow.yaml` | Base velocity and acceleration limits (`0.16 m/s`, `0.45 rad/s`) |
+| `ros2_ws/src/household_navigation/config/nav2_slow.yaml` | MPPI Omni speed limits (`vx_min: -0.08`, `vy_max: 0.14`) |
+| `manipulation/can_grasp_dataset/config/arm_right.yaml`, `arm_left.yaml` | Arm ports, joint limits, gripper thresholds, named poses |
+| `~/household_maps/locations.yaml` | POI coordinates (`home`, `kitchen_table`, `sink`, `trash_bin`) and docking tolerances |

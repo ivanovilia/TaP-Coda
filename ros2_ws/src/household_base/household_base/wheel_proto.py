@@ -1,13 +1,13 @@
 """PC side of the swerve wheel bus protocols (pure, no ROS, no serial).
 
-v1  - the protocol of robocup-firmware main: 8-byte frames, one per wheel,
+v1  - legacy swerve firmware protocol: 8-byte frames, one per wheel,
       forwarded by swerve_master_f401 to four swerve_wheel_f103 boards.
       Command only, no feedback. Must stay byte-identical to
       swerve_*/Core/Src/wheel_proto.h.
-v2  - swerve_base_f401 (claude_test): one STM32F401 drives all four DDSM115
-      motors and ST3215 servos directly, applies all four modules from one
-      frame, runs a command watchdog and streams feedback. Must stay
-      byte-identical to swerve_base_f401/Core/Inc/swerve_proto_v2.h.
+v2  - single-MCU swerve firmware (swerve_base_f767 / swerve_base_f401):
+      drives all four DDSM115 motors and ST3215 servos directly, applies all
+      four modules from one frame, runs a command watchdog, and streams
+      feedback. Must stay byte-identical to swerve_proto_v2.h.
 """
 
 from __future__ import annotations

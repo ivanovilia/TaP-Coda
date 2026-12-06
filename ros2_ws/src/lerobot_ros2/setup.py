@@ -13,10 +13,10 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='anton',
-    maintainer_email='MrAnton07@mail.ru',
+    maintainer='Teleoperated and proud',
+    maintainer_email='noreply@github.com',
     description="ROS2 Action wrapper for LeRobot ACT policy",
-    license="Apache-2.0",
+    license='Apache-2.0',
     entry_points={
         "console_scripts": [
             "policy_action_server = lerobot_ros2.policy_action_server:main",

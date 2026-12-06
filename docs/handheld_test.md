@@ -13,10 +13,10 @@ What it tests, with nothing but the laptop and the lidar in your hand:
 ## 0. Once
 
 ```
-cd ~/robocup_ws/src/robocup-ros2/src/household_bringup/scripts   # wherever the repo is
+cd ~/TaP-Coda/ros2_ws/src/household_bringup/scripts
 ./install_nav_deps.sh            # Nav2, slam_toolbox, pointcloud_to_laserscan, RViz plugins
 ./setup_l2_network.sh            # laptop 192.168.1.2 for the L2 on ethernet
-cd ~/robocup_ws && colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+cd ~/TaP-Coda/ros2_ws && colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
 ```
 The workspace must also contain the L2 driver (`unitree_lidar_ros2`) and your Point-LIO port. If their
 package or launch names differ, pass `lidar_pkg:= lidar_launch:= lio_pkg:= lio_launch:=` (see 5).

@@ -127,7 +127,7 @@ def main() -> None:
                     elif phase == "wait":
                         prompt()
             elif phase == "confirm" and line is not None:
-                if line.strip().lower() in ("n", "no", "нет", "т"):
+                if line.strip().lower() in ("n", "no"):
                     say("Discarded.")
                 else:
                     result = {"created": datetime.now().isoformat(timespec="seconds"), **result}

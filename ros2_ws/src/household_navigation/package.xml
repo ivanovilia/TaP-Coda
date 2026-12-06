@@ -4,7 +4,7 @@
   <name>household_navigation</name>
   <version>0.1.0</version>
   <description>Navigation for the household robot: Point-LIO odometry bridge, L2 scan, mapping, Nav2 configs</description>
-  <maintainer email="dev@example.com">household_bot</maintainer>
+  <maintainer email="noreply@github.com">Teleoperated and proud</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_python</buildtool_depend>

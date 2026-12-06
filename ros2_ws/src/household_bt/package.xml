@@ -3,8 +3,8 @@
 <package format="3">
   <name>household_bt</name>
   <version>0.1.0</version>
-  <description>Mission behavior tree (py_trees) of the household robot, with manipulation skill FSMs ported from so101-cell</description>
-  <maintainer email="dev@example.com">household_bot</maintainer>
+  <description>Mission behavior tree (py_trees) and tick-driven manipulation skill FSMs for Koda</description>
+  <maintainer email="noreply@github.com">Teleoperated and proud</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_python</buildtool_depend>

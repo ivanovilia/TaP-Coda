@@ -4,7 +4,7 @@
   <name>household_base</name>
   <version>0.1.0</version>
   <description>Swerve base and torso lift drivers (cmd_vel -> wheel bus, watchdog, odometry, lift action)</description>
-  <maintainer email="dev@example.com">household_bot</maintainer>
+  <maintainer email="noreply@github.com">Teleoperated and proud</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_python</buildtool_depend>

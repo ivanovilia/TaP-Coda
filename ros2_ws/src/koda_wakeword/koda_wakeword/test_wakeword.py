@@ -171,7 +171,7 @@ def select_best_input_device(sd, requested_device: int | None) -> int:
             for idx, dev in enumerate(devices):
                 if dev['max_input_channels'] > 0 and dev['hostapi'] == 0:
                     name_low = dev['name'].lower()
-                    if 'steam streaming' not in name_low and 'переназначение' not in name_low and 'mapper' not in name_low:
+                    if 'steam streaming' not in name_low and 'mapper' not in name_low:
                         return idx
         return default_in
     return 0
@@ -188,12 +188,12 @@ def run_microphone_loop(
 ):
     import sounddevice as sd
 
-    print("\n=== Доступные микрофоны (Input Devices) ===")
+    print("\n=== Available Microphones (Input Devices) ===")
     devices = sd.query_devices()
     active_dev = select_best_input_device(sd, device)
     for idx, dev in enumerate(devices):
         if dev['max_input_channels'] > 0 and dev['hostapi'] == 0:
-            marker = " <-- [ВЫБРАН]" if idx == active_dev else ""
+            marker = " <-- [SELECTED]" if idx == active_dev else ""
             print(f"  [{idx}] {dev['name']} (ch={dev['max_input_channels']}, rate={int(dev['default_samplerate'])}){marker}")
 
     active_info = sd.query_devices(active_dev, kind='input')
@@ -203,11 +203,11 @@ def run_microphone_loop(
     print(f"Wake Word    : {model_key} (threshold={threshold:.2f})")
     print(f"ASR Engine   : {'Vosk EN (vosk-model-small-en-us-0.15)' if vosk_rec else 'Disabled (wakeword only)'}"
           f"{' [GRAMMAR MODE]' if use_grammar else ' [FREE SPEECH + INTENTS]'}")
-    print(f"Микрофон     : [{active_dev}] {active_info['name']}")
+    print(f"Microphone   : [{active_dev}] {active_info['name']}")
     print("=" * 72)
-    print('1) Скажите "Koda" ("Кода")')
-    print('2) После срабатывания скажите команду по-английски (например: "move forward", "turn left", "stop", "bring me the bottle")')
-    print('   (Нажмите Ctrl+C для выхода)\n')
+    print('1) Say "Koda"')
+    print('2) After detection, speak an English command (e.g., "move forward", "turn left", "stop", "bring me the bottle")')
+    print('   (Press Ctrl+C to exit)\n')
 
     state = "WAIT_WAKEWORD"
     listen_start_time = 0.0
@@ -308,30 +308,30 @@ def run_microphone_loop(
                                 f"\r>>> [COMMAND] \"{cmd_text}\"  |  INTENT: [{intent}]" + " " * 25 + "\n\n"
                             )
                         else:
-                            sys.stdout.write("\r>>> [TIMEOUT] Команда не распознана (тишина). Возврат в режим ожидания 'Koda'.\n\n")
+                            sys.stdout.write("\r>>> [TIMEOUT] No command recognized (silence). Returning to 'Koda' listening mode.\n\n")
                         sys.stdout.flush()
                         oww.reset()
                         state = "WAIT_WAKEWORD"
 
         except KeyboardInterrupt:
-            print("\nОстановлено пользователем.")
+            print("\nStopped by user.")
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Тестер Wake Word "Koda" + распознавание английских команд (Vosk)')
-    parser.add_argument('--model', default=resolve_default_model_path(), help='Путь к файлу koda.onnx')
-    parser.add_argument('--vosk-model', default=resolve_default_vosk_path(), help='Путь к папке модели Vosk EN')
-    parser.add_argument('--no-asr', action='store_true', help='Отключить распознавание команд (только проверка слова Koda)')
-    parser.add_argument('--grammar', action='store_true', help='Включить режим строгого словаря команд робота (высокая точность в шуме)')
-    parser.add_argument('--timeout', type=float, default=5.0, help='Таймаут ожидания голосовой команды после слова Koda (сек)')
-    parser.add_argument('--wav', nargs='*', help='Проверить на одном или нескольких WAV-файлах вместо микрофона')
-    parser.add_argument('--threshold', type=float, default=0.5, help='Порог срабатывания [0.0..1.0] (по умолчанию 0.5)')
-    parser.add_argument('--device', type=int, default=None, help='Индекс микрофона (по умолчанию выбирается автоматически)')
-    parser.add_argument('--mic', action='store_true', help='Запустить прослушивание с микрофона (включено по умолчанию)')
+    parser = argparse.ArgumentParser(description='Wake-word tester ("Koda") + offline English command ASR (Vosk)')
+    parser.add_argument('--model', default=resolve_default_model_path(), help='Path to koda.onnx model file')
+    parser.add_argument('--vosk-model', default=resolve_default_vosk_path(), help='Path to Vosk EN model directory')
+    parser.add_argument('--no-asr', action='store_true', help='Disable command ASR (wake-word detection only)')
+    parser.add_argument('--grammar', action='store_true', help='Enable strict command grammar mode (higher accuracy in noise)')
+    parser.add_argument('--timeout', type=float, default=5.0, help='Voice command listen timeout after wake-word (seconds)')
+    parser.add_argument('--wav', nargs='*', help='Evaluate one or more WAV files instead of live microphone')
+    parser.add_argument('--threshold', type=float, default=0.5, help='Detection threshold [0.0..1.0] (default 0.5)')
+    parser.add_argument('--device', type=int, default=None, help='Input microphone device index (auto-selected by default)')
+    parser.add_argument('--mic', action='store_true', help='Run live microphone listener (enabled by default)')
     args = parser.parse_args()
 
     if not os.path.exists(args.model):
-        raise FileNotFoundError(f'Модель не найдена: {args.model}')
+        raise FileNotFoundError(f'Model not found: {args.model}')
 
     oww, model_key = load_oww_model(args.model)
 

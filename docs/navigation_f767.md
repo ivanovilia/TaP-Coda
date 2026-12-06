@@ -1,15 +1,15 @@
-# Навигация на NUCLEO-F767ZI
+# Navigation on NUCLEO-F767ZI
 
-Профиль `f767` рассчитан на прошивку `robocup-firmware/swerve_base_f767` и ST-LINK VCP на разъёме CN1 (115200, 8N1). Порядок ID в прошивке — FR, FL, RL, RR. Драйвер переводит команды и STATE между этим порядком и ROS (FL, FR, RL, RR). Компенсация знаков моторов 1 и 3 уже в прошивке.
+The `f767` base profile targets the `swerve_base_f767` STM32 firmware (`firmware` branch) over the ST-LINK VCP port on CN1 (115200, 8N1). The firmware module ID order is FR, FL, RL, RR; `swerve_driver` remaps commands and `STATE` feedback to the ROS convention (FL, FR, RL, RR). Motor sign inversions for IDs 1 and 3 are handled in firmware.
 
-## Сборка и запуск
+## Build and Launch
 
-На роботе нужны ROS 2 Humble, Nav2, `robot_localization`, Point-LIO для L2, `pointcloud_to_laserscan`, `python3-serial` и рабочий ROS-драйвер Unitree L2. Для Unitree L2 по Ethernet проверьте IP принимающего интерфейса согласно конфигурации драйвера. Пример для заводских IP есть в `src/household_bringup/scripts/setup_l2_network.sh`. Если драйвер L2 запущен отдельно и публикует `/unilidar/cloud` в кадре `unilidar_lidar`, передайте `start_lidar:=false`.
+Required dependencies on the robot: ROS 2 Humble, Nav2, `robot_localization`, Point-LIO for Unitree L2, `pointcloud_to_laserscan`, `python3-serial`, and the Unitree L2 ROS 2 driver. Verify the host Ethernet IP matches the L2 configuration (see `ros2_ws/src/household_bringup/scripts/setup_l2_network.sh` for factory defaults). If the L2 driver is already publishing `/unilidar/cloud` in frame `unilidar_lidar`, pass `start_lidar:=false`.
 
 ```bash
-cd robocup-ros2
+cd ~/TaP-Coda/ros2_ws
 source /opt/ros/humble/setup.bash
-# Если SDK Unitree собран отдельно, подключите его перед сборкой.
+# Source external lidar/odometry workspaces if built separately:
 source ~/point_lio_ws/install/local_setup.bash
 source ~/unilidar_sdk2/unitree_lidar_ros2/install/local_setup.bash
 colcon build --symlink-install --packages-up-to household_bringup
@@ -17,29 +17,28 @@ source install/setup.bash
 ls -l /dev/serial/by-id/
 ```
 
-Профиль использует постоянный порт подключённой платы `/dev/serial/by-id/usb-STMicroelectronics_STM32_STLink_066DFF3932504E3043102625-if02`. Для другой платы передайте её путь через `base_port`.
+The default profile binds to `/dev/serial/by-id/usb-STMicroelectronics_STM32_STLink_066DFF3932504E3043102625-if02`. For a different board, override via `base_port:=...`.
 
 ```bash
 ros2 launch household_bringup robot.launch.py base_profile:=f767 rviz:=true
 ```
 
-На роботе без дисплея опустите `rviz:=true` и запустите RViz с другого компьютера в том же ROS 2 домене. Скрипт `src/household_bringup/scripts/run_nav_demo.sh` использует те же настройки F767 по умолчанию. Переменная `WS` указывает на собранный workspace для этого скрипта.
+On a headless robot, omit `rviz:=true` and run RViz2 from a laptop on the same `ROS_DOMAIN_ID`. `ros2_ws/src/household_bringup/scripts/run_nav_demo.sh` uses the same F767 defaults (override workspace path with `WS=...`).
 
-Профиль загружает карту из установленного пакета `household_bringup`. Изображение взято из `household_maps/flat.pgm` от 28 ноября 2026 года, 239 × 110 ячеек по 0,05 м. Порог `free_thresh: 0.196` сохраняет серые клетки неизвестными. Для другой карты передайте `map:=/полный/путь/flat.yaml` и положите изображение по пути из поля `image` в YAML.
+By default the profile loads the bundled `maps/flat.yaml` map from `household_bringup` (239 × 110 cells at 0.05 m/cell, `free_thresh: 0.196`). Pass a custom map via `map:=/absolute/path/to/map.yaml`.
 
-## Итоги проверки навигации
+## Navigation Tuning Notes
 
-На роботе диапазон высот 0,12–0,60 м уменьшил ложные срабатывания от неровного пола и рук. В профиле F767 он задан по умолчанию и для локальной карты препятствий, и для `/scan`, который используют AMCL, глобальная карта препятствий и SLAM Toolbox. Другой диапазон передайте через `min_height`, `max_height` и `scan_band`. Препятствия ниже 0,12 м и выше 0,60 м, например столешницы, робот не видит. Совпадение скана со стенами при движении ещё требует проверки. При неудачной попытке добраться до цели Nav2 очищает карты препятствий, ждёт и повторяет попытку. Автоматический разворот и задний ход исключены из восстановления.
+A 0.12–0.60 m vertical height band reduced false obstacles from uneven floors and overhanging arms. In the F767 profile this band is applied to both the local obstacle voxel layer and `/scan` (used by AMCL, the global costmap, and SLAM Toolbox). Override via `min_height`, `max_height`, and `scan_band`. Note that obstacles below 0.12 m or above 0.60 m (such as tabletops) are excluded from `/scan`. On planning failure, Nav2 clears costmaps, waits, and retries without automatic in-place spins or long reverses.
 
 ```bash
-src/household_bringup/scripts/run_nav_demo.sh map:=/путь/к/map.yaml odometry:=ekf
+ros2_ws/src/household_bringup/scripts/run_nav_demo.sh map:=/path/to/map.yaml odometry:=ekf
 ```
 
-## Проверка на роботе
+## On-Robot Bringup Checks
 
-Сначала запустите тот же профиль с `mode:=base`, пока колёса вывешены. Проверьте четыре `ddsm_ok` и `servo_ok` в `/swerve/state`. Нулевая скорость должна давать неподвижную одометрию. При контролируемом движении вперёд проверьте положительный `linear.x`, при повороте против часовой стрелки — положительный `angular.z`. В профиле F767 радиус колеса 0,05 м, колёсная база и колея по 0,26 м. Положение и наклон крепления L2 требуют проверки на роботе. Калибровку геометрии и руления передайте через `base_params:=/полный/путь/base_measured.yaml` с параметрами узла `swerve_driver`. Для крепления L2 используйте `robot_config:=/полный/путь/robot_measured.yaml` в формате штатного `config/robot.yaml`.
-
-После остановки запуска `mode:=base` запустите навигацию. При старте держите базу неподвижно для инициализации Point-LIO. Драйвер публикует `/wheel_odom` по фактическим RPM и углам всех четырёх модулей. Point-LIO использует облако L2 и его IMU. Узел `lio_odom_bridge` переводит позу IMU в позу базы и публикует `/lio_odom`. Планарный EKF объединяет координаты x, y и курс из `/lio_odom` со скоростями vx, vy и wz из `/wheel_odom` и публикует `/odom` и TF `odom → base_footprint`. Для сравнения доступны `odometry:=wheel` и `odometry:=lio`. AMCL использует `/scan` и публикует TF `map → odom` после задания начального положения через **2D Pose Estimate**. Убедитесь в RViz, что скан совпал со стенами карты, перед заданием **2D Goal Pose**.
+1. Start with `mode:=base` while the wheels are lifted off the floor. Confirm all four `ddsm_ok` and `servo_ok` flags are `true` in `/swerve/state`. Zero velocity commands must yield zero odometry drift; forward commands must produce positive `linear.x` and counter-clockwise turns positive `angular.z`. The F767 profile uses 0.05 m wheel radius and 0.26 m wheelbase/track. Override measured geometry via `base_params:=/path/to/base_measured.yaml` and LiDAR mount extrinsics via `robot_config:=/path/to/robot_measured.yaml`.
+2. Stop `mode:=base` and launch navigation. Keep the robot stationary at startup so Point-LIO initializes cleanly. `swerve_driver` publishes `/wheel_odom` from measured wheel RPM and steering angles. `lio_odom_bridge` transforms Point-LIO poses into `/lio_odom`. A planar `robot_localization` EKF fuses `/lio_odom` with `/wheel_odom` twists and publishes `/odom` and `odom → base_footprint` (for comparison, `odometry:=wheel` and `odometry:=lio` are also supported). AMCL publishes `map → odom` once initialized via **2D Pose Estimate** in RViz; verify scan-to-wall alignment before sending a **2D Goal Pose**.
 
 ```bash
 ros2 topic echo /swerve/state --once
@@ -51,22 +50,13 @@ ros2 run tf2_ros tf2_echo map base_footprint
 ros2 lifecycle get /bt_navigator
 ```
 
-Прошивка начиная с `7723dc2` опрашивает все четыре DDSM в каждом цикле 20 мс. Более старая прошивка обновляла их по кругу, примерно раз в 400 мс на мотор. Одометрия использует углы и RPM всех четырёх модулей и оценивает скорость шасси в base_footprint методом наименьших квадратов. При пропуске ответа ST3215 драйвер использует последний измеренный угол этого модуля до 0,5 с. До первого ответа и после истечения допуска тяга блокируется. При недостоверной скорости или просроченном угле любого модуля драйвер пропускает обновление колёсной одометрии. При пропуске ответа DDSM драйвер использует последние RPM этого мотора до 0,1 с (`ddsm_feedback_tolerance_s`), затем блокирует тягу. Код ошибки в ответе DDSM блокирует тягу сразу. В /swerve/state флаги показывают результат текущего опроса.
+Current `swerve_base_f767` firmware polls all four DDSM115 motors within every 20 ms cycle. Wheel odometry uses least-squares chassis twist estimation across all valid modules. On transient ST3215 reply misses, the driver holds the last valid steering angle up to 0.5 s before inhibiting drive; on transient DDSM115 reply misses, it tolerates up to 0.1 s (`ddsm_feedback_tolerance_s`), while any DDSM error code stops drive immediately.
 
-## Ручная съёмка карты с робота
+## Manual Room Mapping
 
-Остановите предыдущий запуск навигации. В двух терминалах ноутбука выполните
-`source ~/household_bot/robocup-ros2/install/setup.bash`. В первом запустите
-`~/household_bot/robocup-ros2/src/household_bringup/scripts/manual_mapping.sh start`.
-SLAM Toolbox строит карту по скану установленного L2 и одометрии EKF.
-Дождитесь появления карты в RViz. Начальную позу для новой карты задавать не нужно.
+Stop any running navigation session. In two terminals, run `source_robot` (or `source ~/TaP-Coda/ros2_ws/install/setup.bash`):
 
-Во втором терминале запустите тот же скрипт с аргументом `drive`. Удерживайте
-`i` для движения вперёд, `,` для заднего хода, `j` или `l` для поворота.
-Клавиша `k` останавливает базу. Ручные команды идут прямо на `/cmd_vel`
-без проверки препятствий контроллером Nav2. Остановитесь, дождитесь
-обновления карты и нажмите Ctrl+C в терминале клавиатуры. Скрипт запишет
-PGM и YAML в новый каталог внутри `~/household_maps` и выведет путь. Можно
-сохранить ещё один снимок командой `manual_mapping.sh save`, пока работает
-первый терминал. Завершите первый терминал после сохранения. Для навигации
-передайте напечатанный YAML через `map:=/полный/путь/map.yaml`.
+- **Terminal 1:** `ros2_ws/src/household_bringup/scripts/manual_mapping.sh start` — starts SLAM Toolbox using the L2 scan and EKF odometry. Wait until the map appears in RViz (no initial pose needed).
+- **Terminal 2:** `ros2_ws/src/household_bringup/scripts/manual_mapping.sh drive` — keyboard teleop (`i` forward, `,` reverse, `j`/`l` rotate, `k` stop). Commands go directly to `/cmd_vel` without Nav2 obstacle checks.
+
+Stop the robot, let the map settle, and press `Ctrl+C` in Terminal 2 to save `.pgm` and `.yaml` into a new directory under `~/household_maps`. Additional snapshots can be saved with `manual_mapping.sh save` while Terminal 1 is running. Pass the saved YAML path to navigation via `map:=/path/to/map.yaml`.

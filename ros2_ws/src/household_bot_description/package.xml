@@ -3,9 +3,9 @@
 <package format="3">
   <name>household_bot_description</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="MrAnton07@mail.ru">anton</maintainer>
-  <license>TODO: License declaration</license>
+  <description>URDF description and STL meshes for the Koda dual-arm service robot</description>
+  <maintainer email="noreply@github.com">Teleoperated and proud</maintainer>
+  <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 

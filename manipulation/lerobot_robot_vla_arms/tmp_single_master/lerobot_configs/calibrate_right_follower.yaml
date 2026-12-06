@@ -1,5 +1,5 @@
 # Temporary config generated from config_single_master.yaml
-# Standard CLI: lerobot-calibrate --config_path=/home/ilya/robocup-ros2/tools/lerobot_staff/tmp_single_master/lerobot_configs/calibrate_right_follower.yaml
+# Standard CLI: lerobot-calibrate --config_path=manipulation/lerobot_robot_vla_arms/tmp_single_master/lerobot_configs/calibrate_right_follower.yaml
 robot:
   arm_id: vla_follower_right
   base_pan_acceleration: 30
