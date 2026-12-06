@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Quick standalone microphone test for the "Koda" wakeword model.
+Quick standalone microphone test for the "Coda" wakeword model.
 """
 import sys
 from pathlib import Path

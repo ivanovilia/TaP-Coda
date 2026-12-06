@@ -1,12 +1,12 @@
 # TaP-Coda — `wakeword` Branch
 
-Training and validation pipeline for the `"Koda"` wakeword model based on [openWakeWord](https://github.com/dscripka/openWakeWord). This branch is not required on the Jetson Orin at runtime: the trained `koda.onnx` model is already checked into `main` at `ros2_ws/src/koda_wakeword/models/koda.onnx`.
+Training and validation pipeline for the `"Coda"` wakeword model based on [openWakeWord](https://github.com/dscripka/openWakeWord). This branch is not required on the Jetson Orin at runtime: the trained `koda.onnx` model is already checked into `main` at `ros2_ws/src/koda_wakeword/models/koda.onnx`.
 
 ## Contents
 
 | File | Description |
 | :--- | :--- |
-| `my_custom_model/koda.onnx` | Trained ONNX wakeword model for `"Koda"` |
+| `my_custom_model/koda.onnx` | Trained ONNX wakeword model for `"Coda"` |
 | `my_model.yaml` | openWakeWord training config (`n_samples: 1000`, `n_samples_val: 500`, `steps: 10000`, `max_negative_weight: 1500`) |
 | `train_local.py` | Local synthetic clip generation, augmentation, and GPU training script |
 | `evaluate_model.py` | Evaluates `koda.onnx` on reference/test audio clips |
