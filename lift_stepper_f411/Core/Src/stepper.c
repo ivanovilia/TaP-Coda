@@ -1,10 +1,10 @@
 /*
- * stepper.c - см. stepper.h.
- * Профиль: трапеция с постоянным ускорением (рекуррентность Айдермана).
+ * stepper.c - see stepper.h.
+ * Profile: constant-acceleration trapezoid (Eiderman/Austin recurrence).
  *
- * ХОМИНГ только по НИЖНЕМУ концевику. Полный ход задаётся программно
- * (TRAVEL_STEPS). Верхний концевик - аварийная страховка через EXTI,
- * в штатном хоминге к нему не едем.
+ * HOMING uses the BOTTOM limit switch only. Total travel is configured in
+ * software (TRAVEL_STEPS). The top limit switch is an emergency stop via
+ * EXTI and is not approached during normal homing.
  */
 #include "stepper.h"
 #include "tim.h"
@@ -12,7 +12,7 @@
 
 extern TIM_HandleTypeDef htim2;
 
-/* --- состояние движения (трогается из ISR -> volatile) --- */
+/* --- motion state (accessed from ISR -> volatile) --- */
 static volatile int32_t   position    = 0;
 static volatile int32_t   steps_total = 0;
 static volatile int32_t   steps_done  = 0;
@@ -22,27 +22,27 @@ static volatile int8_t    dir_sign    = 1;
 static volatile StepPhase phase       = STEP_IDLE;
 static volatile MoveMode  move_mode   = MOVE_BY_STEPS;
 
-/* переменные рампы */
+/* ramp variables */
 static volatile float     cur_period;
 static volatile float     min_period;
 static volatile float     start_period;
 static volatile float     ramp_c0;
 static volatile uint32_t  n;
 
-/* --- калибровка / мягкие пределы --- */
+/* --- calibration / soft limits --- */
 static bool    homed        = false;
-static int32_t travel_steps = 0;        /* полный ход (из TRAVEL_STEPS) */
-static int32_t soft_min     = 0;        /* нижний мягкий предел (позиция) */
-static int32_t soft_max     = 0;        /* верхний мягкий предел */
+static int32_t travel_steps = 0;        /* total travel (from TRAVEL_STEPS) */
+static int32_t soft_min     = 0;        /* lower soft limit (position) */
+static int32_t soft_max     = 0;        /* upper soft limit */
 
-/* --- флаги концевиков --- */
+/* --- limit switch flags --- */
 volatile bool   g_limit_hit   = false;
 volatile int8_t g_limit_which = 0;
 
-/* Концевик, аварийный стоп от которого временно ПОДАВЛЕН (для схода с него). */
+/* Limit switch whose emergency stop is temporarily suppressed (for backoff). */
 static volatile int8_t ignore_limit = 0;
 
-/* --- отладочный логгер (опционален) --- */
+/* --- debug logger (optional) --- */
 #include <stdio.h>
 static StepperLogFn log_fn = 0;
 void Stepper_SetLogger(StepperLogFn fn) { log_fn = fn; }
@@ -167,10 +167,10 @@ bool Stepper_MoveSteps(int32_t relative_steps, float maxsps)
     int8_t want = (relative_steps > 0) ? 1 : -1;
     int32_t mag = (relative_steps > 0) ? relative_steps : -relative_steps;
 
-    /* Блокировка движения в уже нажатый концевик. */
+    /* Block motion into an already active limit switch. */
     if (read_limit(want) == LIMIT_ACTIVE_LEVEL) return false;
 
-    /* Мягкие пределы (только после хоминга): обрезаем целевую дистанцию. */
+    /* Soft limits (after homing only): clamp target distance. */
     if (homed) {
         int32_t target = position + want * mag;
         if (target > soft_max) mag = soft_max - position;
@@ -253,7 +253,7 @@ void Stepper_OnPulse(void)
     load_period(cur_period);
 }
 
-/* ---- Блокирующие помощники для хоминга ---- */
+/* ---- Blocking homing helpers ---- */
 
 static void recover_after_limit(void)
 {
@@ -274,9 +274,9 @@ static void arm_limit_wait(void)
     __enable_irq();
 }
 
-/* Ждёт реального касания концевика want. Если приходит ложный фронт (от
-   броска тока) - подтверждение не проходит, движение перезапускается.
-   dir/maxsps нужны для перезапуска движения к концевику после ложного. */
+/* Wait for a confirmed trigger on limit switch `want`. If a spurious edge
+   occurs (e.g. current spike), confirmation fails and motion restarts.
+   want/maxsps are used to resume seeking after a spurious edge. */
 static bool wait_limit_moving(int8_t want, float maxsps, uint32_t timeout_ms)
 {
     uint32_t t0 = HAL_GetTick();
@@ -287,15 +287,15 @@ static bool wait_limit_moving(int8_t want, float maxsps, uint32_t timeout_ms)
             g_limit_which = 0;
 
             if (mine && limit_pressed_stable(want)) {
-                return true;                 /* настоящее касание */
+                return true;                 /* confirmed contact */
             }
-            /* Ложный фронт (бросок тока) или чужой концевик: таймер погашен
-               аварийным стопом, каретка стоит. Перезапускаем движение. */
+            /* Spurious edge (EMI) or opposite switch: timer was stopped by
+               emergency stop, carriage is halted. Restart motion. */
             HAL_TIM_PWM_Stop_IT(&htim2, STEPPER_TIM_CHANNEL);
             __HAL_TIM_CLEAR_IT(&htim2, TIM_IT_UPDATE);
             TIM2->CCER |= TIM_CCER_CC1E;
             phase = STEP_IDLE;
-            /* если концевик реально нажат - дальше ехать в него нельзя */
+            /* if the target limit is genuinely active, do not drive into it */
             if (limit_pressed_stable(want)) return true;
             start_move(want, 0x7FFFFFFF, maxsps, MOVE_TO_LIMIT);
         }
@@ -326,7 +326,7 @@ static bool wait_idle(uint32_t timeout_ms)
     return true;
 }
 
-/* Сойти с концевика lim_side, двигаясь в off_dir, подавив стоп от него. */
+/* Back off limit switch `lim_side` in `off_dir` with its e-stop suppressed. */
 static bool back_off_limit(int8_t lim_side, int8_t off_dir, uint32_t timeout_ms)
 {
     for (int tries = 0; tries < 6; tries++) {
@@ -351,7 +351,7 @@ bool Stepper_RunHoming(void)
     ignore_limit = 0;
     dbg("[H] start (bottom-only homing)\r\n");
 
-    /* 1. Отъезд вверх (на случай, если стоим на нижнем концевике). */
+    /* 1. Back off upward (in case we started on the bottom limit). */
     dbg("[H] step1: backoff up\r\n");
     dbg_num("[H]   bot_pin=", read_limit(-1) == LIMIT_ACTIVE_LEVEL);
     dbg_num("[H]   top_pin=", read_limit(+1) == LIMIT_ACTIVE_LEVEL);
@@ -361,7 +361,7 @@ bool Stepper_RunHoming(void)
         if (!wait_idle(20000)) { dbg("[H] FAIL: backoff timeout\r\n"); return false; }
     }
 
-    /* 2. Поиск нуля: вниз до нижнего концевика. */
+    /* 2. Seek zero: move down to the bottom limit switch. */
     dbg("[H] step2: seek DOWN to bottom\r\n");
     arm_limit_wait();
     if (!Stepper_MoveUntilLimit(-1, HOMING_SEARCH_SPS)) {
@@ -374,7 +374,7 @@ bool Stepper_RunHoming(void)
     position = 0;
     dbg("[H]   bottom hit, zero set\r\n");
 
-    /* 2b. Сойти вверх с нижнего концевика. */
+    /* 2b. Back off upward from the bottom limit switch. */
     dbg("[H] step2b: backoff up off bottom\r\n");
     if (!back_off_limit(-1, +1, 20000)) {
         dbg("[H] FAIL: cannot release bottom limit\r\n");
@@ -382,7 +382,7 @@ bool Stepper_RunHoming(void)
     }
     dbg("[H]   bottom released\r\n");
 
-    /* 3. Полный ход задаём ПРОГРАММНО. Верхний концевик не используем. */
+    /* 3. Total travel is set in software. Top limit switch is not used here. */
     travel_steps = TRAVEL_STEPS;
     soft_min = SOFT_MARGIN_STEPS;
     soft_max = travel_steps - SOFT_MARGIN_STEPS;
@@ -391,7 +391,7 @@ bool Stepper_RunHoming(void)
     dbg_num("[H]   soft_min=", soft_min);
     dbg_num("[H]   soft_max=", soft_max);
 
-    /* 4. Парковка: в околонижнее (5 об. от нижнего концевика). */
+    /* 4. Park near bottom (5 rev above bottom limit). */
     dbg("[H] step4: park\r\n");
     {
         int32_t park_pos = PARK_FROM_BOTTOM_STEPS;

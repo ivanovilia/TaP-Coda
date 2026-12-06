@@ -1,7 +1,6 @@
 # swerve_base_f401 — one STM32 for the whole swerve base (protocol v2)
 
-**After-demo work, PLAN status.** Architecture and reasoning: `../docs/PLAN_low_level_2_stm32.md`. Step-by-step migration plan (wiring, flashing, IDs, ROS switch-over, encoders, rollback):
-robocup-ros2 `docs/low_level_migration.md` (branch `claude_test`).
+**Reference F401 variant (superseded on the robot by `swerve_base_f767/`).** Architecture and reasoning: `../docs/PLAN_low_level_2_stm32.md`. Step-by-step migration plan (wiring, flashing, IDs, ROS switch-over, encoders, rollback): `docs/low_level_migration.md` (`ros2` branch).
 
 Replaces `swerve_master_f401` + 4 × `swerve_wheel_f103`. A Nucleo-F401RE talks
 directly to the actuators:
@@ -52,7 +51,7 @@ check it against the current wiki before the first use.
 * Command line: `make` (arm-none-eabi-gcc) → `build/swerve_base_f401.bin`, `make flash` (st-flash).
 
 ## ROS side
-`household_base swerve_driver` with `protocol:=v2 rate_hz:=50` (see robocup-ros2
-`src/household_base/config/base.yaml`). Python side of the protocol:
+`household_base swerve_driver` with `protocol:=v2 rate_hz:=50` (see
+`ros2_ws/src/household_base/config/base.yaml`). Python side of the protocol:
 `household_base/wheel_proto.py`; this firmware's header: `Core/Inc/swerve_proto_v2.h`.
 Both are tested to produce byte-identical STATE frames.

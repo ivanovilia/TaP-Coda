@@ -23,7 +23,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "wheel_proto.h"      /* единый протокол шины (положить в Core/Inc/)  */
+#include "wheel_proto.h"      /* shared bus protocol (place in Core/Inc/)     */
 #include <string.h>
 /* USER CODE END Includes */
 
@@ -45,30 +45,30 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-/* huart2 — канал к ПК (USB-VCP), huart1 — шина к модулям. Объявлены в usart.c */
+/* huart2: host link (USB-VCP), huart1: wheel bus. Declared in usart.c */
 extern UART_HandleTypeDef huart2;
 extern UART_HandleTypeDef huart1;
 
-/* --- Кольцевой буфер приёма от ПК (USART2) --- */
+/* --- Host RX ring buffer (USART2) --- */
 #define RX_RING_SIZE 64u
 static volatile uint8_t  rx_ring[RX_RING_SIZE];
-static volatile uint16_t rx_head = 0;   /* куда пишет прерывание */
-static volatile uint16_t rx_tail = 0;   /* откуда читает main    */
+static volatile uint16_t rx_head = 0;   /* written by ISR  */
+static volatile uint16_t rx_tail = 0;   /* read by main    */
 
-/* Байт, в который HAL принимает по прерыванию (по одному) */
+/* Single-byte HAL interrupt receive buffer */
 static uint8_t rx_byte;
 
-/* --- Сборщик кадра --- */
+/* --- Frame assembler --- */
 static uint8_t frame_buf[WP_FRAME_LEN];
 static uint8_t frame_pos = 0;
 
-/* Последняя принятая валидная команда (смотреть в Live Expressions) */
+/* Last valid received command (inspect in Live Expressions) */
 volatile uint8_t  last_id     = 0;
 volatile int16_t  last_angle  = 0;
 volatile int16_t  last_speed  = 0;
 volatile uint32_t good_frames = 0;
 volatile uint32_t crc_errors  = 0;
-volatile uint32_t tx_frames   = 0;   /* сколько кадров ушло в шину USART1 */
+volatile uint32_t tx_frames   = 0;   /* frames forwarded to USART1 bus */
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -83,80 +83,79 @@ static void OnValidFrame(const uint8_t *frame);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
-/* Положить байт в кольцо (вызывается из прерывания) */
+/* Push a byte into the ring buffer (called from ISR) */
 static void Ring_Put(uint8_t b)
 {
     uint16_t next = (rx_head + 1) % RX_RING_SIZE;
-    if (next != rx_tail) {          /* есть место */
+    if (next != rx_tail) {          /* space available */
         rx_ring[rx_head] = b;
         rx_head = next;
     }
-    /* если буфер полон — байт теряется (норма при переполнении) */
+    /* drop byte if buffer is full (expected on overflow) */
 }
 
-/* Достать байт из кольца (вызывается из main). 1 = есть байт, 0 = пусто */
+/* Pop a byte from the ring buffer (called from main). 1 = byte read, 0 = empty */
 static int Ring_Get(uint8_t *b)
 {
-    if (rx_head == rx_tail) return 0;   /* пусто */
+    if (rx_head == rx_tail) return 0;   /* empty */
     *b = rx_ring[rx_tail];
     rx_tail = (rx_tail + 1) % RX_RING_SIZE;
     return 1;
 }
 
-/* Побайтовый разборщик кадра.
- * Ждём SOF (0xAA). Поймали — копим 8 байт. Набрали — проверяем CRC.
- * Если первый байт не SOF — игнорируем (ресинхронизация). */
+/* Byte-by-byte frame parser.
+ * Wait for SOF (0xAA), collect 8 bytes, then validate CRC.
+ * Non-SOF bytes while idle are discarded for resynchronization. */
 static void Parser_Feed(uint8_t b)
 {
     if (frame_pos == 0) {
         if (b == WP_SOF) {
-            frame_buf[frame_pos++] = b;   /* начало кадра */
+            frame_buf[frame_pos++] = b;   /* start of frame */
         }
-        /* иначе мусор до SOF — пропускаем */
+        /* skip noise before SOF */
         return;
     }
 
     frame_buf[frame_pos++] = b;
 
     if (frame_pos >= WP_FRAME_LEN) {
-        frame_pos = 0;                    /* кадр собран, сбрасываем */
+        frame_pos = 0;                    /* frame complete, reset index */
         if (WP_CheckCRC(frame_buf)) {
             good_frames++;
             OnValidFrame(frame_buf);
         } else {
-            crc_errors++;                 /* битый CRC — отбрасываем */
+            crc_errors++;                 /* bad CRC — drop frame */
         }
     }
 }
 
-/* Действие на валидный кадр. Этап 1: запоминаем + моргаем LD2 (PA5).
- * Этап 2 (позже): здесь же ретрансляция в шину USART1. */
+/* Handle a valid frame: record state, toggle LD2 (PA5), and forward to USART1. */
 static void OnValidFrame(const uint8_t *frame)
 {
     last_id    = frame[WP_OFF_ID];
     last_angle = WP_GetAngle(frame);
     last_speed = WP_GetSpeed(frame);
 
-    /* индикация: моргнуть встроенным светодиодом LD2 (PA5).
-       Работает, если PA5 настроен как GPIO_Output в CubeMX.
-       Если PA5 не выход — закомментируйте эту строку. */
+    /* Activity indicator: toggle onboard LED LD2 (PA5).
+       Requires PA5 configured as GPIO_Output in CubeMX.
+       Comment out if PA5 is not configured as an output. */
     HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
 
-    /* --- ЭТАП 2: прозрачный мост ---
-       Тот же кадр (8 байт) ретранслируем в шину модулей по USART1 (PA9 TX).
-       Кадр уходит как есть, мастер его не интерпретирует — адрес wheel_id
-       разбирает сам модуль. Блокирующая передача: 8 байт @115200 ≈ 0.7 мс. */
+    /* --- Transparent bridge ---
+       Forward the raw 8-byte frame to the wheel bus on USART1 (PA9 TX).
+       The master does not inspect wheel_id; each wheel node filters its
+       own address. Blocking TX: 8 bytes @ 115200 baud ~ 0.7 ms. */
     HAL_UART_Transmit(&huart1, (uint8_t *)frame, WP_FRAME_LEN, 10);
     tx_frames++;
 }
 
-/* Колбэк HAL: приём одного байта по USART2.
- * Кладём байт в кольцо и сразу перезапускаем приём следующего. */
+/* HAL callback: one byte received on USART2.
+ * Enqueue the byte and immediately re-arm interrupt reception. */
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
     if (huart->Instance == USART2) {
         Ring_Put(rx_byte);
-        HAL_UART_Receive_IT(&huart2, &rx_byte, 1);  /* снова ждём 1 байт */
+        HAL_UART_Receive_IT(&huart2, &rx_byte, 1);  /* re-arm 1-byte RX */
     }
 }
 /* USER CODE END 0 */
@@ -193,7 +192,7 @@ int main(void)
   MX_USART2_UART_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-  /* Запускаем приём первого байта по прерыванию (USART2 = канал к ПК) */
+  /* Start interrupt-driven RX for the first byte (USART2 = host link) */
   HAL_UART_Receive_IT(&huart2, &rx_byte, 1);
   /* USER CODE END 2 */
 
@@ -204,7 +203,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    /* Разгребаем всё, что накопило прерывание, и скармливаем разборщику */
+    /* Drain bytes queued by the ISR and feed the frame parser */
     uint8_t b;
     while (Ring_Get(&b)) {
         Parser_Feed(b);

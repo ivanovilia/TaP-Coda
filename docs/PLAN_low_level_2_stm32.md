@@ -1,9 +1,8 @@
 # PLAN: low-level wheel control on 2 STM32 boards
 
-> **Status: PLAN, not active.** To be done after the minimal navigation demo on the current
-> boards (F401 master + 4 × F103, protocol v1). The firmware draft is `swerve_base_f401/`
-> (builds, never flashed). Step-by-step migration, verification and rollback:
-> robocup-ros2 `docs/low_level_migration.md` (branch `claude_test`).
+> **Status: reference design (superseded in production by `swerve_base_f767/`).**
+> Originally drafted to migrate from F401 master + 4 × F103 (protocol v1) to a single MCU (`swerve_base_f401/`).
+> Step-by-step migration, verification and rollback notes live in `docs/low_level_migration.md` (`ros2` branch).
 
 ## Target architecture
 
@@ -66,7 +65,7 @@ The F401 has exactly three USARTs (1, 2, 6): USART2 for USB, USART1 for the moto
 |---|---|
 | `swerve_base_f401` firmware: v2 protocol, 50 Hz cycle, watchdog, sync write/read, DDSM feedback | done, builds, not flashed |
 | `.ioc` USART6 + PA8 added by hand | to check once in CubeMX before regenerating |
-| ROS driver `protocol:=v2`, `/wheel_odom`, `/swerve/state` | done (robocup-ros2 `household_base`) |
+| ROS driver `protocol:=v2`, `/wheel_odom`, `/swerve/state` | done (`ros2_ws/src/household_base`) |
 | `wheel_test` ping / monitor / calib / set-ddsm-id / set-servo-id / directions | done |
 | DDSM115 ID-set byte sequence checked against the Waveshare wiki | to do, before first use |
 | Wiring harness drawing | to do |

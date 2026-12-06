@@ -1,29 +1,29 @@
-# TaP-Coda — ветка `firmware`
+# TaP-Coda — `firmware` Branch
 
-Прошивки микроконтроллеров STM32 нижнего уровня для робота **VLA_Bot** (`household_bot`). Сборка и прошивка выполняются с компьютера разработчика в STM32CubeIDE или через `arm-none-eabi-gcc` (`make`); на Jetson Orin этот код не собирается.
+Low-level STM32 microcontroller firmware for the **Koda** (`household_bot` / `VLA_Bot`) service robot. Built and flashed from a development workstation using STM32CubeIDE or `arm-none-eabi-gcc` (`make`).
 
-## Проекты в ветке
+## Projects
 
-| Каталог | Контроллер | Назначение | Статус |
+| Directory | MCU | Purpose | Status |
 | :--- | :--- | :--- | :--- |
-| `swerve_base_f767/` | STM32F767ZI (NUCLEO-F767ZI, 216 МГц) | Основной контроллер 4WD swerve-базы: 4 × DDSM115 по RS485 (`USART2`), 4 × ST3215 по half-duplex (`USART6`), протокол v2 по ST-LINK VCP (`USART3`, 115200 8N1), лимит руления `±100°`, пауза 500 мкс между кадрами RS485 | Активная прошивка |
-| `lift_stepper_f411/` | STM32F411RE | Шаговый привод вертикального лифта (`1000` шаг/об, ход `66 000` шагов, концевики `PB0`/`PB1`, ASCII-протокол по `USART2`, команда `stop`) | Активная прошивка |
-| `swerve_base_f401/` | STM32F401RE | Вариант одноплатного контроллера базы на F401 с протоколом v2 | Резервный вариант |
-| `swerve_master_f401/` | STM32F401RE | Мастер шины legacy-архитектуры (протокол v1, 8-байтный кадр) | Legacy |
-| `swerve_wheel_f103/` | STM32F103C8 | Контроллер отдельного колёсного модуля для протокола v1 | Legacy |
+| `swerve_base_f767/` | STM32F767ZI (NUCLEO-F767ZI, 216 MHz) | Primary 4WD swerve base controller: 4× DDSM115 on RS-485 (`USART2`), 4× ST3215 half-duplex (`USART6`), protocol v2 over ST-LINK VCP (`USART3`, 115200 8N1), `±100°` steering limit, 500 µs RS-485 inter-frame guard | Active |
+| `lift_stepper_f411/` | STM32F411RE | Vertical torso lift stepper controller (`1000` steps/rev, `66,000`-step stroke, `PB0`/`PB1` NC limit switches, ASCII protocol on `USART2`, `stop` command) | Active |
+| `swerve_base_f401/` | STM32F401RE | Single-MCU protocol v2 base controller variant on F401 | Backup |
+| `swerve_master_f401/` | STM32F401RE | Legacy protocol v1 bus master (8-byte fixed frames) | Legacy |
+| `swerve_wheel_f103/` | STM32F103C8 | Legacy protocol v1 single-wheel module controller | Legacy |
 
-План перехода на архитектуру с двумя платами STM32 описан в `docs/PLAN_low_level_2_stm32.md`.
+See `docs/PLAN_low_level_2_stm32.md` for the 2-MCU architecture notes.
 
-## Сборка и проверка `swerve_base_f767`
+## Building & Testing `swerve_base_f767`
 
-Импортируйте `swerve_base_f767/` в STM32CubeIDE (STM32CubeF7 v1.17.4) или соберите из терминала:
+Import `swerve_base_f767/` into STM32CubeIDE (STM32CubeF7 v1.17.4) or build from the command line:
 
 ```bash
 cd swerve_base_f767
 make
 ```
 
-После прошивки подключите плату по разъёму ST-LINK USB (`CN1`). С выключенным питанием приводов отправьте проверку связи, затем на вывешенном шасси проверьте обратную связь и вращение колёс (нужен Python 3 и `pyserial`):
+Connect the board via ST-LINK USB (`CN1`). With actuator power off, verify serial communication; then test wheel feedback and steering on lifted wheels (requires Python 3 and `pyserial`):
 
 ```bash
 python3 swerve_base_f767/tools/check_feedback.py
@@ -31,4 +31,8 @@ python3 swerve_base_f767/tools/steer.py 0
 python3 swerve_base_f767/tools/pulse_wheels.py
 ```
 
-Для нестандартного последовательного порта передайте `--port /dev/ttyACM0`. Распиновка жгутов, счётчики диагностики RS485 (`ddsm_rx_*`) и детали цикла 20 мс описаны в `swerve_base_f767/README.md`.
+Pass `--port /dev/ttyACM0` for a non-default serial port. See `swerve_base_f767/README.md` for wiring pinouts, RS-485 diagnostic counters (`ddsm_rx_*`), and 20 ms control-loop details.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).

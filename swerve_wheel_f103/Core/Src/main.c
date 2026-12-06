@@ -24,36 +24,35 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include <string.h>
-#include "wheel_proto.h"      /* единый протокол шины (тот же файл, что на F401) */
+#include "wheel_proto.h"      /* shared bus protocol (identical to F401) */
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
-extern UART_HandleTypeDef huart3;   // серво ST3215 (half-duplex)
+extern UART_HandleTypeDef huart3;   // ST3215 steering servo (half-duplex)
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-/* ---- Идентификаторы команд ---- */
+/* ---- Servo instruction IDs ---- */
 #define INST_PING        0x01
 #define INST_READ        0x02
 #define INST_WRITE       0x03
 
-/* ---- Адреса регистров ST3215 ---- */
+/* ---- ST3215 register addresses ---- */
 #define REG_TORQUE_ENABLE  40   // 0x28
 #define REG_GOAL_POSITION  42   // 0x2A
 #define REG_GOAL_SPEED     46   // 0x2E
 #define REG_PRESENT_POS    56   // 0x38
 
-/* ID ЭТОГО колеса (1..4). Для каждой платы — своё значение.
-   Сейчас проверяем одно колесо => 1. Маркируйте платы наклейками! */
+/* ID of THIS wheel module (1..4). Set a unique value per board
+   and label each board accordingly. */
 #define WHEEL_ID   4
 
-/* claude_test: safety + faster steering (ROS swerve_driver: steer_rate_deg_s ~ 130).
-   WHEEL_CMD_TIMEOUT_MS - no SET frame for this long -> motor speed 0 (the PC
-   driver sends every module at 20 Hz even when idle, so 300 ms = 6 lost frames).
-   STEER_SERVO_SPEED    - ST3215 goal speed in steps/s (4096 steps = 360 deg);
-   was 200 (~17.6 deg/s), which makes swerve transitions take seconds. */
+/* Safety watchdog and steering speed (ROS swerve_driver: steer_rate_deg_s ~ 130).
+   WHEEL_CMD_TIMEOUT_MS - no SET frame for this long -> motor speed 0 (the host
+   driver sends to every module at 20 Hz even when idle, so 300 ms = 6 lost frames).
+   STEER_SERVO_SPEED    - ST3215 goal speed in steps/s (4096 steps = 360 deg). */
 #define WHEEL_CMD_TIMEOUT_MS  300u
 #define STEER_SERVO_SPEED     1500u
 /* USER CODE END PD */
@@ -73,7 +72,7 @@ extern UART_HandleTypeDef huart3;   // серво ST3215 (half-duplex)
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
 /* =====================================================
- *  Отправка пакета команды
+ *  Send a servo command packet
  * ===================================================== */
 void ST3215_SendPacket(uint8_t id, uint8_t instr,
                         uint8_t *params, uint8_t param_len)
@@ -96,14 +95,14 @@ void ST3215_SendPacket(uint8_t id, uint8_t instr,
         checksum += params[i];
     packet[5 + param_len] = ~checksum;
 
-    /* В Half-Duplex режиме переключаем направление на линии PB10 */
+    /* Switch half-duplex line direction on PB10 */
     HAL_HalfDuplex_EnableTransmitter(&huart3);
     HAL_UART_Transmit(&huart3, packet, 6 + param_len, 100);
     HAL_HalfDuplex_EnableReceiver(&huart3);
 }
 
 /* =====================================================
- *  Чтение Status-пакета (ответа от сервопривода)
+ *  Read a servo status packet (response)
  * ===================================================== */
 HAL_StatusTypeDef ST3215_ReadStatus(uint8_t *buf, uint8_t expected_len)
 {
@@ -112,7 +111,7 @@ HAL_StatusTypeDef ST3215_ReadStatus(uint8_t *buf, uint8_t expected_len)
 }
 
 /* =====================================================
- *  Включить / выключить момент удержания
+ *  Enable / disable holding torque
  * ===================================================== */
 void ST3215_TorqueEnable(uint8_t id, uint8_t enable)
 {
@@ -121,29 +120,29 @@ void ST3215_TorqueEnable(uint8_t id, uint8_t enable)
 }
 
 /* =====================================================
- *  Задать целевую позицию (0..4095) и скорость (0..4095)
- *  0..4095  соответствует  0..360 градусов
+ *  Set target position (0..4095) and speed (0..4095)
+ *  0..4095 maps to 0..360 degrees
  * ===================================================== */
 void ST3215_SetPosition(uint8_t id, uint16_t position, uint16_t speed)
 {
     uint8_t params[7];
     params[0] = REG_GOAL_POSITION;
-    params[1] = position & 0xFF;          // младший байт позиции
-    params[2] = (position >> 8) & 0xFF;   // старший байт позиции
-    params[3] = 0;                        // Time (не используем)
+    params[1] = position & 0xFF;          // position low byte
+    params[2] = (position >> 8) & 0xFF;   // position high byte
+    params[3] = 0;                        // Time (unused)
     params[4] = 0;
-    params[5] = speed & 0xFF;             // младший байт скорости
-    params[6] = (speed >> 8) & 0xFF;      // старший байт скорости
+    params[5] = speed & 0xFF;             // speed low byte
+    params[6] = (speed >> 8) & 0xFF;      // speed high byte
 
     ST3215_SendPacket(id, INST_WRITE, params, 7);
 }
 
 /* =====================================================
- *  Чтение текущего положения
+ *  Read present position
  * ===================================================== */
 uint16_t ST3215_ReadPosition(uint8_t id)
 {
-    uint8_t params[2] = { REG_PRESENT_POS, 2 };  // адрес + кол-во байт
+    uint8_t params[2] = { REG_PRESENT_POS, 2 };  // start register + byte count
     ST3215_SendPacket(id, INST_READ, params, 2);
 
     uint8_t resp[8];
@@ -151,13 +150,13 @@ uint16_t ST3215_ReadPosition(uint8_t id)
         /* resp: FF FF ID LEN ERR POS_L POS_H CHK */
         return (uint16_t)resp[5] | ((uint16_t)resp[6] << 8);
     }
-    return 0xFFFF;  // ошибка чтения
+    return 0xFFFF;  // read error
 }
 
-/* Калибровка: установить текущее положение как центр (2048) */
+/* Calibration: set current position as center (2048) */
 void ST3215_CalibrateMiddle(uint8_t id)
 {
-    uint8_t params[2] = { REG_TORQUE_ENABLE, 128 };  // 0x80 = команда калибровки центра
+    uint8_t params[2] = { REG_TORQUE_ENABLE, 128 };  // 0x80 = center calibration command
     ST3215_SendPacket(id, INST_WRITE, params, 2);
 }
 
@@ -165,27 +164,27 @@ void ST3215_CalibrateMiddle(uint8_t id)
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-/* ========== DDSM115 на USART2 ========== */
+/* ========== DDSM115 on USART2 ========== */
 
 extern UART_HandleTypeDef huart2;
 
-/* GPIO управления направлением RS485 */
+/* RS485 direction control GPIO */
 #define DDSM_DE_GPIO_Port   GPIOA
 #define DDSM_DE_Pin         GPIO_PIN_1
 
-/* Команды DDSM115 */
-#define DDSM_CMD_DRIVE      0x64   // движение (ток/скорость/позиция)
-#define DDSM_CMD_MODE_SET   0xA0   // переключение режима
-#define DDSM_CMD_FEEDBACK   0x74   // запрос доп. фидбэка
+/* DDSM115 commands */
+#define DDSM_CMD_DRIVE      0x64   // drive command (current/velocity/position)
+#define DDSM_CMD_MODE_SET   0xA0   // mode switch
+#define DDSM_CMD_FEEDBACK   0x74   // request extended feedback
 
-/* Режимы работы */
+/* Operating modes */
 #define DDSM_MODE_CURRENT   0x01
 #define DDSM_MODE_VELOCITY  0x02
 #define DDSM_MODE_POSITION  0x03
 
 /* =====================================================
- *  CRC-8/MAXIM (полином 0x31, начальное значение 0x00)
- *  Используется DDSM115 для проверки 9 байт данных
+ *  CRC-8/MAXIM (polynomial 0x31, initial value 0x00)
+ *  Used by DDSM115 over the first 9 payload bytes
  * ===================================================== */
 uint8_t DDSM_CRC8(uint8_t *data, uint8_t len)
 {
@@ -193,7 +192,7 @@ uint8_t DDSM_CRC8(uint8_t *data, uint8_t len)
     for (uint8_t i = 0; i < len; i++) {
         crc ^= data[i];
         for (uint8_t b = 0; b < 8; b++) {
-            if (crc & 0x01)              // <-- проверка МЛАДШЕГО бита
+            if (crc & 0x01)              // <-- check LSB
                 crc = (crc >> 1) ^ 0x8C; // <-- 0x8C = reflected 0x31
             else
                 crc >>= 1;
@@ -203,34 +202,34 @@ uint8_t DDSM_CRC8(uint8_t *data, uint8_t len)
 }
 
 /* =====================================================
- *  Отправка 10-байтового пакета по RS485
+ *  Transmit a 10-byte packet over RS485
  * ===================================================== */
 void DDSM_SendPacket(uint8_t *packet)
 {
-    /* CRC8 на первые 9 байт */
+    /* CRC8 over the first 9 bytes */
     packet[9] = DDSM_CRC8(packet, 9);
 
-    /* Переключаем трансивер на передачу */
+    /* Switch RS485 transceiver to TX */
     HAL_GPIO_WritePin(DDSM_DE_GPIO_Port, DDSM_DE_Pin, GPIO_PIN_SET);
 
     HAL_UART_Transmit(&huart2, packet, 10, 50);
 
-    /* Ждём, пока физически уйдёт последний байт.
-       На 115200 бод 1 байт ≈ 87 мкс, для надёжности */
+    /* Wait until the final byte is fully shifted out on the wire.
+       At 115200 baud, 1 byte is ~87 us. */
     while (__HAL_UART_GET_FLAG(&huart2, UART_FLAG_TC) == RESET) { }
 
-    /* Обратно в режим приёма */
+    /* Switch RS485 transceiver back to RX */
     HAL_GPIO_WritePin(DDSM_DE_GPIO_Port, DDSM_DE_Pin, GPIO_PIN_RESET);
 }
 
 /* =====================================================
- *  Установить режим работы мотора (ток / скорость / позиция)
+ *  Set motor operating mode (current / velocity / position)
  * ===================================================== */
 void DDSM_SetMode(uint8_t id, uint8_t mode)
 {
     uint8_t packet[10] = { id, DDSM_CMD_MODE_SET, 0,0,0,0,0,0,0, mode };
-    /* ВАЖНО: для команды смены режима последний байт — это mode, а не CRC.
-       Согласно протоколу команда mode_set имеет mode в DATA[9], а не CRC. */
+    /* NOTE: for mode_set, the last byte (DATA[9]) is the mode value, not CRC,
+       per the DDSM115 protocol specification. */
     HAL_GPIO_WritePin(DDSM_DE_GPIO_Port, DDSM_DE_Pin, GPIO_PIN_SET);
     HAL_UART_Transmit(&huart2, packet, 10, 50);
     while (__HAL_UART_GET_FLAG(&huart2, UART_FLAG_TC) == RESET) { }
@@ -238,10 +237,10 @@ void DDSM_SetMode(uint8_t id, uint8_t mode)
 }
 
 /* =====================================================
- *  Задать скорость (для режима velocity loop)
+ *  Set velocity (for velocity loop mode)
  *  speed: -330..+330 rpm (signed 16-bit)
- *  accel: время разгона на 1 rpm в 0.1 мс (0 = по умолчанию)
- *  brake: 0xFF — тормоз, 0 — нет
+ *  accel: ramp time per 1 rpm in 0.1 ms units (0 = default)
+ *  brake: 0xFF = brake, 0 = coast/run
  * ===================================================== */
 void DDSM_SetVelocity(uint8_t id, int16_t speed_rpm, uint8_t accel, uint8_t brake)
 {
@@ -255,13 +254,13 @@ void DDSM_SetVelocity(uint8_t id, int16_t speed_rpm, uint8_t accel, uint8_t brak
     packet[6] = accel;
     packet[7] = brake;
     packet[8] = 0;
-    /* packet[9] заполнится CRC внутри DDSM_SendPacket */
+    /* packet[9] is populated with CRC inside DDSM_SendPacket */
     DDSM_SendPacket(packet);
 }
 
 /* =====================================================
- *  Задать позицию (для режима position loop)
- *  position: 0..32767 → 0..360°
+ *  Set position (for position loop mode)
+ *  position: 0..32767 -> 0..360 deg
  * ===================================================== */
 void DDSM_SetPosition_DDSM(uint8_t id, uint16_t position)
 {
@@ -278,30 +277,30 @@ void DDSM_SetPosition_DDSM(uint8_t id, uint16_t position)
     DDSM_SendPacket(packet);
 }
 
-/* Глобальные переменные для отладки (вы их сможете посмотреть в отладчике) */
+/* Global debug variables (inspectable in Live Expressions) */
 volatile uint8_t  ddsm_last_response[10] = {0};
 volatile uint8_t  ddsm_received_id = 0;
 volatile HAL_StatusTypeDef ddsm_last_rx_status = HAL_ERROR;
 
-/* Возвращает ID мотора, или 0 если ответа нет */
+/* Returns motor ID, or 0 if no response */
 uint8_t DDSM_QueryID(void)
 {
     uint8_t packet[10] = { 0xC8, 0x64, 0,0,0,0,0,0,0, 0 };
     packet[9] = DDSM_CRC8(packet, 9);
 
-    /* Передача */
+    /* Transmit */
     HAL_GPIO_WritePin(DDSM_DE_GPIO_Port, DDSM_DE_Pin, GPIO_PIN_SET);
     HAL_UART_Transmit(&huart2, packet, 10, 50);
     while (__HAL_UART_GET_FLAG(&huart2, UART_FLAG_TC) == RESET) { }
 
-    /* Переключаемся на приём */
+    /* Switch to RX */
     HAL_GPIO_WritePin(DDSM_DE_GPIO_Port, DDSM_DE_Pin, GPIO_PIN_RESET);
 
-    /* Приём ответа */
+    /* Receive response */
     uint8_t response[10] = {0};
     HAL_StatusTypeDef st = HAL_UART_Receive(&huart2, response, 10, 500);
 
-    /* Сохраняем в глобальные переменные для отладки */
+    /* Save to globals for debugger inspection */
     ddsm_last_rx_status = st;
     for (int i = 0; i < 10; i++) {
         ddsm_last_response[i] = response[i];
@@ -309,46 +308,46 @@ uint8_t DDSM_QueryID(void)
 
     if (st == HAL_OK) {
         ddsm_received_id = response[0];
-        return response[0];   // реальный ID мотора
+        return response[0];   // detected motor ID
     }
-    return 0;  // ответа не было
+    return 0;  // no response
 }
 
 /* ============================================================================
- *  ШИНА КОМАНД (USART1, PA10 = RX) — приём кадров от F401
+ *  COMMAND BUS (USART1, PA10 = RX) — receive frames from F401
  * ==========================================================================*/
 
-extern UART_HandleTypeDef huart1;   /* шина команд. Объявлен в usart.c */
+extern UART_HandleTypeDef huart1;   /* command bus, declared in usart.c */
 
-/* ID мотора DDSM115 и серво, определяются при старте */
+/* DDSM115 motor and servo IDs, initialized at startup */
 static uint8_t g_servo_id = 1;
 static uint8_t g_motor_id = 1;
 
-/* --- Кольцевой буфер приёма с шины --- */
+/* --- Command bus RX ring buffer --- */
 #define BUS_RING_SIZE 64u
 static volatile uint8_t  bus_ring[BUS_RING_SIZE];
 static volatile uint16_t bus_head = 0;
 static volatile uint16_t bus_tail = 0;
-static uint8_t bus_byte;             /* приём по одному байту в прерывании */
+static uint8_t bus_byte;             /* single-byte interrupt RX buffer */
 
-/* --- Сборщик кадра --- */
+/* --- Frame assembler --- */
 static uint8_t bframe[WP_FRAME_LEN];
 static uint8_t bpos = 0;
 
-/* --- Отладочные переменные (Live Expressions) --- */
-volatile int16_t  cmd_angle  = 0;    /* последний принятый угол для нас      */
-volatile int16_t  cmd_speed  = 0;    /* последняя принятая скорость для нас  */
-volatile uint32_t rx_good    = 0;    /* валидных кадров (CRC ок)             */
-volatile uint32_t rx_crc_err = 0;    /* битый CRC                            */
-volatile uint32_t rx_for_me  = 0;    /* кадров нам/broadcast                 */
-volatile uint32_t rx_ignored = 0;    /* кадров для других колёс             */
-volatile uint32_t calib_count = 0;   /* сколько раз была калибровка центра  */
-volatile uint16_t servo_pos = 0;     /* текущее положение серво (0..4095),
-                                        0xFFFF = серво не ответил           */
-volatile uint32_t last_cmd_tick = 0; /* HAL_GetTick() последнего SET-кадра   */
-volatile uint32_t wd_trips    = 0;   /* сколько раз сработал watchdog       */
+/* --- Debug variables (Live Expressions) --- */
+volatile int16_t  cmd_angle  = 0;    /* last angle command for this wheel    */
+volatile int16_t  cmd_speed  = 0;    /* last speed command for this wheel    */
+volatile uint32_t rx_good    = 0;    /* valid frames (CRC ok)                */
+volatile uint32_t rx_crc_err = 0;    /* bad CRC count                        */
+volatile uint32_t rx_for_me  = 0;    /* frames addressed to us / broadcast   */
+volatile uint32_t rx_ignored = 0;    /* frames for other wheels              */
+volatile uint32_t calib_count = 0;   /* center calibration counter           */
+volatile uint16_t servo_pos = 0;     /* present servo position (0..4095),
+                                        0xFFFF = no response                 */
+volatile uint32_t last_cmd_tick = 0; /* HAL_GetTick() of last SET frame      */
+volatile uint32_t wd_trips    = 0;   /* watchdog trip counter                */
 
-/* Положить байт в кольцо (из прерывания) */
+/* Push a byte into the ring buffer (from ISR) */
 static void Bus_Put(uint8_t b)
 {
     uint16_t next = (bus_head + 1) % BUS_RING_SIZE;
@@ -358,7 +357,7 @@ static void Bus_Put(uint8_t b)
     }
 }
 
-/* Достать байт из кольца (из main). 1 = есть, 0 = пусто */
+/* Pop a byte from the ring buffer (from main). 1 = byte read, 0 = empty */
 static int Bus_Get(uint8_t *b)
 {
     if (bus_head == bus_tail) return 0;
@@ -367,24 +366,24 @@ static int Bus_Get(uint8_t *b)
     return 1;
 }
 
-/* Обработка команды для НАШЕГО колеса: поворот серво + скорость мотора. */
+/* Execute command for THIS wheel: steering servo angle + drive motor speed. */
 static void OnCommand(int16_t angle, int16_t speed)
 {
     cmd_angle = angle;
     cmd_speed = speed;
 
-    /* Пересчёт угла ±90° -> отсчёты ST3215 (центр 2048, 4096 отсч / 360°):
-       ±90° = ±1024 отсчёта. */
+    /* Convert +/-90 deg -> ST3215 ticks (center 2048, 4096 ticks / 360 deg):
+       +/-90 deg = +/-1024 ticks. */
     uint16_t pos = (uint16_t)(2048 + ((int32_t)angle * 4096) / 360);
     ST3215_SetPosition(g_servo_id, pos, STEER_SERVO_SPEED);
     last_cmd_tick = HAL_GetTick();
 
-    /* Скорость напрямую в мотор (rpm). Тормоз 0 = едем. */
+    /* Send velocity directly to motor (rpm). Brake 0 = run. */
     DDSM_SetVelocity(g_motor_id, speed, 5, 0);
 }
 
-/* Тот же разборщик, что на F401: ждём SOF, копим 8 байт, проверяем CRC,
-   сверяем адрес WHEEL_ID. */
+/* Same parser as on F401: wait for SOF, collect 8 bytes, verify CRC,
+   and filter by WHEEL_ID. */
 static void Bus_Parse(uint8_t b)
 {
     if (bpos == 0) {
@@ -413,20 +412,19 @@ static void Bus_Parse(uint8_t b)
                 OnCommand(angle, speed);
             }
             else if (cmd == WP_CMD_CALIB) {
-                /* Калибровка центра серво. Колесо должно стоять по риске!
-                   Серво запоминает текущее положение как 2048 в своей
-                   энергонезависимой памяти. */
+                /* Servo center calibration. Wheel must be aligned with the zero mark!
+                   The servo stores its current angle as 2048 in EEPROM. */
                 ST3215_CalibrateMiddle(g_servo_id);
                 calib_count++;
             }
-            /* неизвестные cmd просто игнорируем */
+            /* ignore unknown commands */
         } else {
             rx_ignored++;
         }
     }
 }
 
-/* Колбэк приёма USART1: кладём байт в кольцо, перезапускаем приём. */
+/* USART1 RX callback: enqueue byte and re-arm interrupt RX. */
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
     if (huart->Instance == USART1) {
@@ -471,35 +469,33 @@ int main(void)
   /* USER CODE BEGIN 2 */
   HAL_Delay(500);
 
-  g_servo_id = 1;                       // ID сервопривода по умолчанию
+  g_servo_id = 1;                       // default servo ID
 
-  /* Опрос мотора. Если железо не подключено — вернёт 0, это нормально
-     для проверки только приёма. */
+  /* Query motor ID. Returns 0 if hardware is disconnected (fine for RX-only tests). */
   uint8_t real_id = DDSM_QueryID();
   if (real_id != 0) {
       g_motor_id = real_id;
   }
 
-  ST3215_TorqueEnable(g_servo_id, 1);   // включаем момент
+  ST3215_TorqueEnable(g_servo_id, 1);   // enable torque
 
-  /* === Настройка DDSM115 === */
-  HAL_GPIO_WritePin(DDSM_DE_GPIO_Port, DDSM_DE_Pin, GPIO_PIN_RESET); // приём
+  /* === Configure DDSM115 === */
+  HAL_GPIO_WritePin(DDSM_DE_GPIO_Port, DDSM_DE_Pin, GPIO_PIN_RESET); // RX mode
   HAL_Delay(50);
 
-  DDSM_SetMode(g_motor_id, DDSM_MODE_VELOCITY);   // скоростной режим
+  DDSM_SetMode(g_motor_id, DDSM_MODE_VELOCITY);   // velocity loop mode
 
   HAL_Delay(100);
 
-  /* Калибровка центра серво БОЛЬШЕ НЕ ДЕЛАЕТСЯ автоматически при старте.
-     Она выполняется по отдельной команде с ПК (WP_CMD_CALIB), когда колесо
-     выставлено по риске. Серво помнит ноль в своей памяти, перекалибровка
-     при каждом включении не нужна. */
+  /* Servo center calibration is NOT performed automatically at boot.
+     It is triggered explicitly by a host command (WP_CMD_CALIB) once the
+     wheel is aligned to the zero mark. The servo persists zero in EEPROM. */
 
-  /* Разовая инициализация: ставим серво в 0° (центр 2048) при включении.
-     Скорость 500 — стандартная, колесо встаёт прямо. Мотор остаётся стоять. */
+  /* Startup alignment: move servo to 0 deg (center 2048) at moderate speed
+     (500). Drive motor remains stopped. */
   ST3215_SetPosition(g_servo_id, 2048, 500);
 
-  /* Запускаем приём кадров с шины (USART1) по прерыванию */
+  /* Start interrupt-driven RX on the command bus (USART1) */
   HAL_UART_Receive_IT(&huart1, &bus_byte, 1);
   /* USER CODE END 2 */
 
@@ -508,24 +504,23 @@ int main(void)
   uint32_t last_pos_read = 0;
   while (1)
   {
-    /* Разбираем накопленные с шины байты. Никаких HAL_Delay и демо-движений —
-       колесо двигается ТОЛЬКО по приходящим командам. */
+    /* Drain and parse bytes received from the command bus. No blocking delays
+       or demo motion — the wheel moves ONLY on incoming commands. */
     uint8_t b;
     while (Bus_Get(&b)) {
         Bus_Parse(b);
     }
 
-    /* Watchdog: команды перестали приходить (ПК завис, USB отвалился,
-       нода упала) -> останавливаем мотор. Угол стойки не трогаем. */
+    /* Watchdog: if commands stop arriving (host hung, USB unplugged, or node
+       crashed) -> stop the drive motor while keeping steering angle unchanged. */
     if (cmd_speed != 0 && (HAL_GetTick() - last_cmd_tick) > WHEEL_CMD_TIMEOUT_MS) {
         DDSM_SetVelocity(g_motor_id, 0, 5, 0);
         cmd_speed = 0;
         wd_trips++;
     }
 
-    /* Периодически (раз в ~200 мс) читаем текущую позицию серво для отладки.
-       Видно в Live Expressions как servo_pos. Реже = меньше нагрузки на шину
-       серво. Если servo_pos == 0xFFFF — серво не ответил. */
+    /* Periodically (~200 ms) poll current servo position for debugging
+       (visible in Live Expressions as servo_pos; 0xFFFF = no response). */
     if (HAL_GetTick() - last_pos_read >= 200) {
         last_pos_read = HAL_GetTick();
         servo_pos = ST3215_ReadPosition(g_servo_id);

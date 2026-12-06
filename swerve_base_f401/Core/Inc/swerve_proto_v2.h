@@ -2,8 +2,8 @@
  ******************************************************************************
  * @file    swerve_proto_v2.h
  * @brief   PC <-> swerve_base_f401 protocol v2 (one STM32 for all 4 modules).
- *          Must stay byte-identical with robocup-ros2
- *          src/household_base/household_base/wheel_proto.py (v2 section).
+ *          Must stay byte-identical with
+ *          ros2_ws/src/household_base/household_base/wheel_proto.py (v2 section).
  *
  *  Frame: [0]=0xA5 [1]=0x5A [2]=type [3]=len N [4..4+N-1]=payload [4+N]=crc8
  *         crc8 = CRC-8/MAXIM (reflected, poly 0x8C, init 0) over type,len,payload

@@ -4,12 +4,12 @@
   * @file           : main.c
   * @brief          : Main program body
   ******************************************************************************
-  * Степпер на TIM2 PWM + прерывание. Команды с RPi5 по USART2.
-  * Формат: <revs> <dir> <maxspeed>\n   напр.  5 + 3000
-  *   dir = + / - / cw / ccw / 1 / -1   ("+" = вверх)
-  * При старте - блокирующий хоминг: отъезд -> поиск нуля внизу ->
-  * калибровка хода вверх -> парковка. Затем рабочий режим с мягкими пределами.
-  * Концевики (PB0 верх / PB1 низ) - аппаратная страховка через EXTI.
+  * Stepper control on TIM2 PWM + interrupt. Host commands over USART2.
+  * Format: <revs> <dir> <maxspeed>\n   e.g.  5 + 3000
+  *   dir = + / - / cw / ccw / 1 / -1   ("+" = up)
+  * On startup: blocking homing (backoff -> seek bottom zero ->
+  * set travel range -> park). Then normal mode with soft limits.
+  * Limit switches (PB0 top / PB1 bottom) provide hardware protection via EXTI.
   ******************************************************************************
   */
 /* USER CODE END Header */
@@ -57,10 +57,9 @@ void HAL_TIM_PWM_PulseFinishedCallback(TIM_HandleTypeDef *htim)
     }
 }
 
-/* Аварийный стоп срабатывает МГНОВЕННО на первый фронт концевика - это
-   защита, осторожничать нельзя. Антидребезг раздельный для каждого концевика
-   и короткий (2 мс): глушит только повторный дребезг того же контакта,
-   но не блокирует реальное срабатывание второго концевика. */
+/* Emergency stop triggers IMMEDIATELY on the first limit switch edge.
+   Debounce is per-switch and short (2 ms): suppresses contact bounce on
+   the same switch without masking a real trigger on the other switch. */
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
     static uint32_t top_ms = 0, bot_ms = 0;
@@ -104,7 +103,7 @@ static void handle_line(char *line)
         return;
     }
     if (!strcmp(line, "stop")) {
-        /* claude_test: плавная остановка по команде (ROS lift_driver: отмена цели / e-stop) */
+        /* Smooth deceleration stop on command (ROS lift_driver goal cancel / e-stop) */
         Stepper_Stop();
         uart_print("OK: stop\r\n");
         return;
@@ -117,7 +116,7 @@ static void handle_line(char *line)
         return;
     }
     if (!strcmp(line, "lim")) {
-        /* Текущее состояние пинов концевиков. 1 = активен (нажат/наводка). */
+        /* Current limit switch pin states. 1 = active (pressed/open). */
         int top = (HAL_GPIO_ReadPin(LIMIT_TOP_GPIO_Port, LIMIT_TOP_Pin) == LIMIT_ACTIVE_LEVEL);
         int bot = (HAL_GPIO_ReadPin(LIMIT_BOT_GPIO_Port, LIMIT_BOT_Pin) == LIMIT_ACTIVE_LEVEL);
         char m[48];
@@ -162,7 +161,7 @@ static void handle_line(char *line)
     if (Stepper_IsBusy()) { uart_print("BUSY\r\n"); return; }
 
     if (!Stepper_MoveSteps(steps, maxsps)) {
-        /* отказ: упёрлись бы в концевик или мягкий предел */
+        /* rejected: would hit limit switch or soft limit */
         uart_print("ERR: rejected (limit/soft-limit)\r\n");
         return;
     }
@@ -199,7 +198,7 @@ int main(void)
   uart_print("STM32 stepper. Homing...\r\n");
   HAL_UART_Receive_IT(&huart2, &rx_byte, 1);
 
-  Stepper_SetLogger(uart_print);   /* включить трассировку хоминга */
+  Stepper_SetLogger(uart_print);   /* enable homing trace output */
 
   if (Stepper_RunHoming()) {
       char m[64];
@@ -209,7 +208,7 @@ int main(void)
   } else {
       uart_print("HOMING FAILED. Check limits/wiring.\r\n");
       uart_print("Type 'lim' to check switch pins by hand.\r\n");
-      /* Привести таймер в чистое состояние, чтобы ручные команды работали. */
+      /* Reset timer to a clean state so manual commands still work. */
       HAL_TIM_PWM_Stop_IT(&htim2, STEPPER_TIM_CHANNEL);
       TIM2->CCER |= TIM_CCER_CC1E;
       g_limit_hit = false;
@@ -293,8 +292,8 @@ static void handle_limit_flag(void)
     if (g_limit_which > 0) uart_print("LIMIT: top, stopped\r\n");
     else                   uart_print("LIMIT: bottom, stopped\r\n");
 
-    /* ENA при стопе по концевику больше не снимается (вал держит позицию).
-       Этот вызов - просто страховка, что драйвер включён. */
+    /* ENA stays asserted on limit stop so the shaft holds position.
+       This call ensures the driver remains enabled. */
     Stepper_Enable(true);
 }
 /* USER CODE END 4 */
