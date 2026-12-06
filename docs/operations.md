@@ -1,6 +1,6 @@
 # Jetson Orin Operations & Calibration Cheat Sheet
 
-Daily commands for running and calibrating **Koda** (`VLA_Bot`) on **NVIDIA Jetson Orin 16 GB**. In every new ROS 2 terminal, run `source_robot` first (installed in `~/.bashrc` by `scripts/setup_jetson_orin.sh`).
+Daily commands for running and calibrating **Coda** (`VLA_Bot`) on **NVIDIA Jetson Orin 16 GB**. In every new ROS 2 terminal, run `source_robot` first (installed in `~/.bashrc` by `scripts/setup_jetson_orin.sh`).
 
 Enable maximum Jetson performance mode:
 

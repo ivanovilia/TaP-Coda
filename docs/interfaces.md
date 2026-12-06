@@ -1,6 +1,6 @@
-# Koda Interface Contracts
+# Coda Interface Contracts
 
-Specification of interfaces between subsystems of the **Koda** (`household_bot` / `VLA_Bot`) service robot: STM32 microcontrollers (`firmware` branch), ROS 2 packages (`ros2_ws/`), and manipulation (`manipulation/`).
+Specification of interfaces between subsystems of the **Coda** (`household_bot` / `VLA_Bot`) service robot (`400 × 420 mm` base, `0.5 m/s` max speed, `Unitree L2 4D LiDAR`, `NUCLEO-F767ZI` swerve controller, dual 6-DoF + gripper Extended SO-101 arms): STM32 microcontrollers (`firmware` branch), ROS 2 packages (`ros2_ws/`), and manipulation (`manipulation/`).
 
 ## 1. Low-Level Firmware (STM32) ↔ ROS 2
 
@@ -83,18 +83,19 @@ Specification of interfaces between subsystems of the **Koda** (`household_bot` 
 
 Detector classes: `can`, `cup`, `bowl`, `trash_bin`, `sink` (auxiliary 6th class `other_vessel` is filtered out in post-processing).
 
-### 3.3. Wake-Word Detection and Voice Commands (`koda_wakeword`)
+### 3.3. Wake-Word Detection, Voice Commands, and TTS (`koda_wakeword`)
 
-The wake-word model is stored at `ros2_ws/src/koda_wakeword/models/koda.onnx` (synced from `my_custom_model/koda.onnx` on the `wakeword` branch); offline ASR is at `ros2_ws/src/koda_wakeword/models/vosk-model-small-en-us-0.15`.
+The wake-word model for `"Coda"` is stored at `ros2_ws/src/koda_wakeword/models/koda.onnx` (synced from `my_custom_model/koda.onnx` on the `wakeword` branch); offline ASR is at `ros2_ws/src/koda_wakeword/models/vosk-model-small-en-us-0.15`; offline TTS (`tts_node` / `koda_tts.py`) runs quantized Kokoro-82M int8 ONNX with procedural audio cues over the Bluetooth speaker.
 
 | Direction | Topic | Type | Purpose |
 | :--- | :--- | :--- | :--- |
 | Input (`use_microphone:=false`) | `/audio/raw` | `std_msgs/Int16MultiArray` | 16 kHz, 16-bit mono PCM (1280-sample / 80 ms chunks) |
-| Output | `/koda/wakeword_detected` | `std_msgs/Bool` | Fires when `"Koda"` is detected |
+| Input (`tts_node`) | `/koda/say` | `std_msgs/String` | Spoken response synthesized via Kokoro-82M + procedural audio cues |
+| Output | `/koda/wakeword_detected` | `std_msgs/Bool` | Fires when `"Coda"` is detected |
 | Output | `/koda/wakeword_score` | `std_msgs/Float32` | Model confidence `[0.0..1.0]` |
 | Output | `/koda/wakeword_event` | `std_msgs/String` | JSON with `timestamp`, `score`, and model name |
 | Output | `/koda/voice_command` | `std_msgs/String` | Recognized command text after wake-word |
-| Output | `/koda/voice_intent` | `std_msgs/String` | JSON with text, parsed intent, and `timestamp` |
+| Output | `/koda/voice_intent` | `std_msgs/String` | JSON with `text`, `intent`, `reply`, `action`, `params`, and `timestamp` |
 
 ## 4. ROS 2 ↔ Manipulation (`manipulation/`)
 

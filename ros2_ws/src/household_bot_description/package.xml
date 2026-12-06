@@ -3,7 +3,7 @@
 <package format="3">
   <name>household_bot_description</name>
   <version>0.0.0</version>
-  <description>URDF description and STL meshes for the Koda dual-arm service robot</description>
+  <description>URDF description and STL meshes for the Coda dual-arm service robot</description>
   <maintainer email="noreply@github.com">Teleoperated and proud</maintainer>
   <license>Apache-2.0</license>
 

@@ -1,8 +1,8 @@
-# TaP-Coda — Koda Domestic Service Robot
+# TaP-Coda — Coda Domestic Service Robot
 
-Onboard software stack for the **Koda** (`household_bot` / `VLA_Bot`) dual-arm domestic service robot, targeting **NVIDIA Jetson Orin 16 GB** (JetPack 6.2, Ubuntu 22.04 `aarch64`, ROS 2 Humble). Developed by team **Teleoperated and proud** (Moscow Institute of Physics and Technology, National Research University) for **RoboCup@Home**.
+Onboard software stack for the **Coda** (`household_bot` / `VLA_Bot`) dual-arm domestic service robot, targeting **NVIDIA Jetson Orin 16 GB** (JetPack 6.2, Ubuntu 22.04 `aarch64`, ROS 2 Humble). Developed by team **Teleoperated and proud** (Moscow Institute of Physics and Technology, National Research University) for **RoboCup@Home 2027 Open Platform League (OPL)**.
 
-This repository packages all runtime code needed on the robot without Git submodules or Git LFS. The largest checked-in model file is 45 MB (`yolo11m_seg_6class_v5_aux_fp16.onnx`).
+This repository packages all runtime code needed on the robot without Git submodules or Git LFS. The largest checked-in model file is 45 MB (`yolo11m_seg_6class_v5_aux_fp16.onnx`). Offline simulation models (PyBullet / MATLAB Simscape) are maintained separately and not bundled here; only the unified 16-DoF URDF (`household_bot_description`) is published in this repository.
 
 ## Repository Branches
 
@@ -14,7 +14,8 @@ Each major subsystem is also available as a standalone branch. On Jetson Orin, c
 | `ros2` | Standalone 10-package ROS 2 Humble workspace | Included in `main` |
 | `manipulation` | `can_grasp_dataset` inference/recording and `lerobot_robot_vla_arms` plugin | Included in `main` |
 | `firmware` | STM32 firmware (`swerve_base_f767`, `lift_stepper_f411`, `swerve_base_f401`, legacy `f401`/`f103`) | No (flashed from PC) |
-| `wakeword` | Training and evaluation for the `"Koda"` wake-word model (`openWakeWord`) | No (`koda.onnx` is in `main`) |
+| `wakeword` | Training and evaluation for the `"Coda"` wake-word model (`openWakeWord`) | No (`koda.onnx` is in `main`) |
+| `gh-pages` | Project website (`https://ivanovilia.github.io/TaP-Coda/`) | No (GitHub Pages) |
 
 Clone `main` only on Jetson:
 
@@ -54,23 +55,25 @@ TaP-Coda/
 │   ├── household_perception/            # YOLO11m-seg (TensorRT/ONNX), clean_kitchen_table, IK
 │   ├── household_bt/                    # Mission behavior tree (py_trees) and voice intents
 │   ├── household_bringup/               # Robot launch files and service scripts
-│   ├── koda_wakeword/                   # Offline "Koda" wake-word (koda.onnx) + Vosk ASR
+│   ├── koda_wakeword/                   # Offline "Coda" wake-word (koda.onnx), Vosk ASR & Kokoro-82M TTS
 │   ├── vla_interfaces/                  # RunPolicy action interface
 │   └── lerobot_ros2/                    # ROS 2 action server and client for LeRobot policies
 └── manipulation/
     ├── can_grasp_dataset/               # ACT inference (arm_worker, infer_can_grasp), configs & trajectories
-    └── lerobot_robot_vla_arms/          # LeRobot plugin for dual 7-DOF Extended SO-101 arms
+    └── lerobot_robot_vla_arms/          # LeRobot plugin for dual 6-DoF + gripper Extended SO-101 arms
 ```
 
 ## Hardware Configuration
 
+- **Platform:** **Coda** (`400 × 420 mm` base footprint, `1.02–1.42 m` height, `25 kg` mass, `0.5 m/s` max linear speed).
 - **Onboard compute:** NVIDIA Jetson Orin 16 GB (JetPack 6.2, L4T R36.5, CUDA 12.6).
-- **Mobile base:** 4WD swerve drive controlled by STM32 `NUCLEO-F767ZI` (protocol v2 over ST-LINK USB VCP, 4× Waveshare DDSM115 direct-drive hub motors on RS-485, 4× Feetech ST3215 steering servos).
-- **Vertical lift:** Stepper-driven telescoping torso column controlled by `STM32F411RE` (`lift_stepper_f411`) with top/bottom NC limit switches.
-- **LiDAR & odometry:** Front-mounted Unitree L2 4D LiDAR over Ethernet (`192.168.1.62`, host `192.168.1.2/24`), Point-LIO, and `robot_localization` EKF fusing wheel odometry.
-- **Cameras:** Intel RealSense D435 on the 2-DOF pan-tilt head and two global-shutter USB wrist cameras.
-- **Manipulators:** Dual 7-DOF Extended SO-101 arms (6 stock SO-101 joints + `base_pan` ID 7) on Feetech STS3215 smart servos.
-- **Voice HRI:** 16 kHz microphone, custom `koda.onnx` wake-word model (`openWakeWord`), and offline Vosk ASR (`vosk-model-small-en-us-0.15`).
+- **Mobile base:** 4WD swerve drive controlled by STM32 `NUCLEO-F767ZI` (protocol v2 over ST-LINK USB VCP, `50 Hz` telemetry, `250 ms` watchdog, `±100°` steering limit, 4× Waveshare DDSM115 direct-drive hub motors on RS-485, 4× Feetech ST3215 steering servos).
+- **Vertical lift:** Stepper-driven telescoping torso column (`401 mm` stroke, `66,000` steps) controlled by `STM32F411RE` (`lift_stepper_f411`) with top/bottom NC limit switches.
+- **LiDAR & odometry:** Front-mounted Unitree L2 4D LiDAR over Ethernet (`192.168.1.62`, host `192.168.1.2/24`), Point-LIO, `robot_localization` EKF fusing wheel odometry, `slam_toolbox` / AMCL, and Nav2 MPPI Omni.
+- **Cameras:** Intel RealSense D435 on the 2-DoF pan-tilt head (`±165°` pan, `-50°..+40°` tilt), right-wrist ELP-USBGS1200P01 (2.3 MP AR0234 global shutter), and left-wrist Arducam OV2311 (2 MP global shutter).
+- **Manipulators:** Dual 6-DoF + gripper Extended SO-101 arms (14 actuated joints total: 6 stock SO-101 joints + `base_pan` ID 7, custom geared shoulders, tuned Feetech STS3215 servos).
+- **Tableware dataset & ACT policies:** 579 curated bilateral teleoperation episodes (54,533 frames, 61 held-out validation episodes: 215 cans, 200 cups, 164 bowls) trained with ACT (ResNet-18 dual-camera backbone, 4-encoder/1-decoder transformer, chunk size 100) on an RTX 3090 and executed onboard at 30 Hz under FSM supervision.
+- **Voice HRI:** Bluetooth speaker (16 kHz mono PCM audio I/O), custom `koda.onnx` wake-word model (`openWakeWord` for `"Coda"`), offline Vosk ASR (`vosk-model-small-en-us-0.15`), and quantized Kokoro-82M TTS with procedural audio cues.
 
 ## Setup on Jetson Orin
 
@@ -170,10 +173,10 @@ ros2 run household_perception clean_kitchen_table --listen
 
 Do not run standalone `household_perception` live detection simultaneously with `clean_kitchen_table`, `grasp_bridge`, or `can_grasp_dataset/run.sh infer` — only one process may hold the RealSense D435 USB device.
 
-Launch offline wake-word & speech recognition (`"Koda"` + Vosk ASR):
+Launch offline wake-word, speech recognition, and Kokoro-82M TTS (`"Coda"` + Vosk ASR + `tts_node`):
 
 ```bash
-ros2 launch koda_wakeword wakeword.launch.py threshold:=0.5
+ros2 launch koda_wakeword wakeword.launch.py threshold:=0.5 enable_tts:=true
 ```
 
 See [docs/operations.md](docs/operations.md) for detailed arm calibration, trajectory recording, POI checks, and remote RViz commands, and [docs/interfaces.md](docs/interfaces.md) for STM32 protocols and ROS 2 topic/action contracts.
