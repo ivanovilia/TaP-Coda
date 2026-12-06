@@ -126,39 +126,53 @@
 
   <!-- Header / Navigation -->
   <header class="sticky top-0 z-40 bg-canvas-900/95 backdrop-blur border-b border-canvas-700/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[4.5rem] sm:min-h-[5rem] py-2.5 flex items-center justify-between gap-3">
 
       <!-- Brand Logo -->
-      <a href="#" class="flex items-center gap-3 group">
-        <div class="w-10 h-10 rounded-2xl bg-terracotta-600 border border-terracotta-500 flex items-center justify-center text-linen-100 font-semibold text-base transition-colors duration-150">
+      <a href="#" class="flex items-center gap-2.5 sm:gap-3 group min-w-0 shrink">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-2xl bg-terracotta-600 border border-terracotta-500 flex items-center justify-center text-linen-100 font-semibold text-sm sm:text-base transition-colors duration-150">
           T&amp;P
         </div>
-        <div>
-          <span class="font-semibold text-lg text-linen-200 tracking-tight group-hover:text-terracotta-400 transition-colors duration-150">Teleoperated and proud</span>
-          <span class="block text-xs text-linen-500 font-medium">MIPT · RoboCup@Home 2027 OPL</span>
+        <div class="min-w-0">
+          <span class="block font-semibold text-sm sm:text-base lg:text-lg leading-tight text-linen-200 tracking-tight truncate group-hover:text-terracotta-400 transition-colors duration-150">Teleoperated and proud</span>
+          <span class="block text-[11px] sm:text-xs leading-tight text-linen-500 font-medium truncate mt-0.5">MIPT · RoboCup@Home 2027 OPL</span>
         </div>
       </a>
 
       <!-- Desktop Nav -->
-      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-linen-500">
+      <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-medium text-linen-500 whitespace-nowrap shrink-0">
         <a href="#about" class="hover:text-linen-200 transition-colors duration-150">About</a>
         <a href="#teleoperation" class="hover:text-linen-200 transition-colors duration-150">Teleop &amp; ACT</a>
         <a href="#robot" class="hover:text-linen-200 transition-colors duration-150">Robot platform</a>
         <a href="#blueprint" class="hover:text-linen-200 transition-colors duration-150">Blueprint</a>
         <a href="#team" class="hover:text-linen-200 transition-colors duration-150">Team (7)</a>
-        <a href="#qualification" class="hover:text-terracotta-400 transition-colors duration-150">Qualification</a>
       </nav>
 
       <!-- Action Buttons -->
-      <div class="flex items-center gap-3">
-        <a href="#qualification" class="btn-terracotta inline-flex items-center text-linen-100 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-2xl">
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <a href="#qualification" class="btn-terracotta hidden sm:inline-flex items-center text-linen-100 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-2xl whitespace-nowrap">
           Qualification
         </a>
-        <a href="https://github.com/ivanovilia/TaP-Coda" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" title="TaP-Coda on GitHub" class="btn-charcoal p-2.5 rounded-2xl text-linen-300 hover:text-white">
+        <a href="https://github.com/ivanovilia/TaP-Coda" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" title="TaP-Coda on GitHub" class="btn-charcoal p-2.5 rounded-2xl text-linen-300 hover:text-white inline-flex items-center justify-center">
           <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
         </a>
+        <button id="mobileMenuBtn" type="button" onclick="toggleMobileMenu()" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu" class="lg:hidden btn-charcoal p-2.5 rounded-2xl text-linen-300 hover:text-white inline-flex items-center justify-center">
+          <svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
       </div>
     </div>
+
+    <!-- Mobile / Tablet Nav Drawer -->
+    <nav id="mobileMenu" aria-label="Mobile navigation" class="hidden lg:hidden border-t border-canvas-700/80 bg-canvas-900">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm font-medium text-linen-400">
+        <a href="#about" onclick="closeMobileMenu()" class="px-3 py-2 rounded-xl hover:bg-canvas-800 hover:text-linen-200 transition-colors duration-150">About</a>
+        <a href="#teleoperation" onclick="closeMobileMenu()" class="px-3 py-2 rounded-xl hover:bg-canvas-800 hover:text-linen-200 transition-colors duration-150">Teleop &amp; ACT</a>
+        <a href="#robot" onclick="closeMobileMenu()" class="px-3 py-2 rounded-xl hover:bg-canvas-800 hover:text-linen-200 transition-colors duration-150">Robot platform</a>
+        <a href="#blueprint" onclick="closeMobileMenu()" class="px-3 py-2 rounded-xl hover:bg-canvas-800 hover:text-linen-200 transition-colors duration-150">Blueprint</a>
+        <a href="#team" onclick="closeMobileMenu()" class="px-3 py-2 rounded-xl hover:bg-canvas-800 hover:text-linen-200 transition-colors duration-150">Team (7)</a>
+        <a href="#qualification" onclick="closeMobileMenu()" class="px-3 py-2 rounded-xl text-terracotta-400 hover:bg-canvas-800 transition-colors duration-150">Qualification</a>
+      </div>
+    </nav>
   </header>
 
   <!-- Hero Section -->
@@ -182,27 +196,27 @@
           </p>
 
           <!-- Core System Attributes -->
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2">
-            <div class="card-editorial p-5">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 pt-2">
+            <div class="card-editorial p-4 sm:p-5">
               <span class="text-xs text-linen-600 block font-mono">Platform</span>
-              <span class="text-base font-semibold text-linen-200 font-mono">Coda · 25 kg</span>
+              <span class="text-sm sm:text-base font-semibold text-linen-200 font-mono whitespace-nowrap">Coda · 25 kg</span>
             </div>
-            <div class="card-editorial p-5">
+            <div class="card-editorial p-4 sm:p-5">
               <span class="text-xs text-linen-600 block font-mono">Mobility</span>
-              <span class="text-base font-semibold text-linen-200 font-mono">4WD Swerve</span>
+              <span class="text-sm sm:text-base font-semibold text-linen-200 font-mono whitespace-nowrap">4WD Swerve</span>
             </div>
-            <div class="card-editorial p-5 col-span-2 sm:col-span-1">
+            <div class="card-editorial p-4 sm:p-5 col-span-2 sm:col-span-1">
               <span class="text-xs text-linen-600 block font-mono">Manipulators</span>
-              <span class="text-base font-semibold text-terracotta-400 font-mono">2× SO-101 (14J)</span>
+              <span class="text-sm sm:text-base font-semibold text-terracotta-400 font-mono whitespace-nowrap">2× SO-101 (14J)</span>
             </div>
           </div>
 
           <!-- CTAs -->
-          <div class="flex flex-wrap items-center gap-4 pt-2">
-            <a href="#robot" class="btn-terracotta px-6 py-3 rounded-2xl font-semibold text-linen-100">
+          <div class="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
+            <a href="#robot" class="btn-terracotta px-5 sm:px-6 py-3 rounded-2xl font-semibold text-sm sm:text-base text-linen-100 whitespace-nowrap">
               Explore robot specs
             </a>
-            <a href="https://github.com/ivanovilia/TaP-Coda" target="_blank" rel="noopener noreferrer" class="btn-charcoal px-6 py-3 rounded-2xl font-medium text-linen-300">
+            <a href="https://github.com/ivanovilia/TaP-Coda" target="_blank" rel="noopener noreferrer" class="btn-charcoal px-5 sm:px-6 py-3 rounded-2xl font-medium text-sm sm:text-base text-linen-300 whitespace-nowrap">
               GitHub repository ↗
             </a>
           </div>
@@ -216,18 +230,18 @@
             </div>
 
             <!-- Quick Specs Under Image -->
-            <div class="grid grid-cols-3 gap-3 mt-4 text-center text-xs font-mono">
-              <div class="bg-canvas-850 p-3 rounded-xl border border-canvas-700 text-linen-400">
-                <span class="text-terracotta-400 block font-semibold">4× swerve</span>
-                NUCLEO-F767ZI
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mt-4 text-xs sm:text-[11px] xl:text-xs font-mono">
+              <div class="bg-canvas-850 px-3.5 py-2.5 sm:px-2.5 sm:py-3 rounded-xl border border-canvas-700 text-linen-400 flex sm:block items-center justify-between text-left sm:text-center gap-2">
+                <span class="text-terracotta-400 sm:block font-semibold whitespace-nowrap">4× swerve</span>
+                <span class="whitespace-nowrap">NUCLEO-F767ZI</span>
               </div>
-              <div class="bg-canvas-850 p-3 rounded-xl border border-canvas-700 text-linen-400">
-                <span class="text-terracotta-400 block font-semibold">14-joint arms</span>
-                Extended SO-101
+              <div class="bg-canvas-850 px-3.5 py-2.5 sm:px-2.5 sm:py-3 rounded-xl border border-canvas-700 text-linen-400 flex sm:block items-center justify-between text-left sm:text-center gap-2">
+                <span class="text-terracotta-400 sm:block font-semibold whitespace-nowrap">14-joint arms</span>
+                <span class="whitespace-nowrap">Extended SO-101</span>
               </div>
-              <div class="bg-canvas-850 p-3 rounded-xl border border-canvas-700 text-linen-400">
-                <span class="text-terracotta-400 block font-semibold">Jetson Orin</span>
-                16 GB · ROS 2
+              <div class="bg-canvas-850 px-3.5 py-2.5 sm:px-2.5 sm:py-3 rounded-xl border border-canvas-700 text-linen-400 flex sm:block items-center justify-between text-left sm:text-center gap-2">
+                <span class="text-terracotta-400 sm:block font-semibold whitespace-nowrap">Jetson Orin</span>
+                <span class="whitespace-nowrap">16 GB · ROS 2</span>
               </div>
             </div>
           </div>
@@ -691,11 +705,11 @@
           <p class="text-sm text-linen-500 leading-relaxed">
             Unified STM32 swerve (NUCLEO-F767ZI) and lift (STM32F411RE) firmware, ROS 2 Humble navigation, YOLO11m-seg TensorRT perception, Behavior Tree orchestration, LeRobot Extended SO-101 arm plugin &amp; FSM-supervised ACT pipeline, URDF model, and offline wake-word training.
           </p>
-          <div class="flex flex-wrap items-center gap-4 pt-2">
-            <a href="https://github.com/ivanovilia/TaP-Coda" target="_blank" rel="noopener noreferrer" class="btn-terracotta px-5 py-3 rounded-2xl font-semibold text-linen-100 inline-flex items-center text-sm">
+          <div class="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
+            <a href="https://github.com/ivanovilia/TaP-Coda" target="_blank" rel="noopener noreferrer" class="btn-terracotta px-5 py-3 rounded-2xl font-semibold text-linen-100 inline-flex items-center text-sm whitespace-nowrap">
               ivanovilia/TaP-Coda on GitHub ↗
             </a>
-            <a href="mailto:teleoperatedandproud@gmail.com" class="btn-charcoal px-5 py-3 rounded-2xl font-mono text-xs sm:text-sm text-linen-300 hover:text-linen-100 inline-flex items-center">
+            <a href="mailto:teleoperatedandproud@gmail.com" class="btn-charcoal px-4 sm:px-5 py-3 rounded-2xl font-mono text-xs sm:text-sm text-linen-300 hover:text-linen-100 inline-flex items-center max-w-full break-all sm:break-normal">
               teleoperatedandproud@gmail.com
             </a>
             <span class="text-xs font-mono text-linen-500">License: Apache-2.0</span>
@@ -708,25 +722,44 @@
 
   <!-- Footer -->
   <footer class="bg-canvas-950 py-12 text-xs text-linen-600">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-6 text-center lg:text-left">
       <div>
         <p class="font-semibold text-linen-300 text-sm">Teleoperated and proud</p>
-        <p class="text-linen-600 mt-1">Moscow Institute of Physics and Technology (National Research University) · <a href="mailto:teleoperatedandproud@gmail.com" class="hover:text-linen-300 transition-colors duration-150">teleoperatedandproud@gmail.com</a></p>
+        <p class="text-linen-600 mt-1">
+          Moscow Institute of Physics and Technology (National Research University) ·
+          <a href="mailto:teleoperatedandproud@gmail.com" class="hover:text-linen-300 transition-colors duration-150 inline-block break-all sm:break-normal">teleoperatedandproud@gmail.com</a>
+        </p>
       </div>
 
-      <div class="flex items-center gap-6 font-medium">
-        <a href="#about" class="hover:text-linen-300 transition-colors duration-150">About</a>
-        <a href="#teleoperation" class="hover:text-linen-300 transition-colors duration-150">Teleop &amp; ACT</a>
-        <a href="#robot" class="hover:text-linen-300 transition-colors duration-150">Robot</a>
-        <a href="#blueprint" class="hover:text-linen-300 transition-colors duration-150">Blueprint</a>
-        <a href="#team" class="hover:text-linen-300 transition-colors duration-150">Team (7)</a>
-        <a href="#qualification" class="hover:text-terracotta-400 transition-colors duration-150">Qualification</a>
+      <div class="flex flex-wrap items-center justify-center lg:justify-end gap-x-5 gap-y-2.5 font-medium">
+        <a href="#about" class="hover:text-linen-300 transition-colors duration-150 whitespace-nowrap">About</a>
+        <a href="#teleoperation" class="hover:text-linen-300 transition-colors duration-150 whitespace-nowrap">Teleop &amp; ACT</a>
+        <a href="#robot" class="hover:text-linen-300 transition-colors duration-150 whitespace-nowrap">Robot</a>
+        <a href="#blueprint" class="hover:text-linen-300 transition-colors duration-150 whitespace-nowrap">Blueprint</a>
+        <a href="#team" class="hover:text-linen-300 transition-colors duration-150 whitespace-nowrap">Team (7)</a>
+        <a href="#qualification" class="hover:text-terracotta-400 transition-colors duration-150 whitespace-nowrap">Qualification</a>
       </div>
     </div>
   </footer>
 
-  <!-- Lightbox Modal Script -->
+  <!-- Lightbox Modal & Mobile Menu Script -->
   <script>
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      const btn = document.getElementById('mobileMenuBtn');
+      const isHidden = menu.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(!isHidden));
+    }
+
+    function closeMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      const btn = document.getElementById('mobileMenuBtn');
+      if (!menu.classList.contains('hidden')) {
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
     function openModal(imgSrc, caption) {
       const modal = document.getElementById('imageModal');
       const img = document.getElementById('modalImage');
@@ -752,7 +785,10 @@
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Escape') {
+        closeModal();
+        closeMobileMenu();
+      }
     });
   </script>
 
