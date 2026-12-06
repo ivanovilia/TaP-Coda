@@ -1,6 +1,6 @@
-# `lerobot_robot_vla_arms` — Dual 7-DOF Extended SO-101 Plugin for LeRobot
+# `lerobot_robot_vla_arms` — Dual 6-DoF + Gripper Extended SO-101 Plugin for LeRobot
 
-LeRobot plugin (`lerobot_robot_vla_arms`) and helper scripts for calibrating, generating `draccus` configs, running safe teleoperation, recording datasets, and training **ACT** / **SmolVLA** policies for **Koda** (`VLA_Bot`, dual Extended SO-101 arms: 6 stock SO-101 joints + `base_pan` azimuthal joint on Feetech STS3215 `ID = 7`, totaling **7 DOF per arm / 14 DOF bimanual**).
+LeRobot plugin (`lerobot_robot_vla_arms`) and helper scripts for calibrating, generating `draccus` configs, running safe teleoperation, recording datasets, and training **ACT** policies for **Coda** (`VLA_Bot`, dual 6-DoF + gripper Extended SO-101 arms: 6 stock SO-101 joints + `base_pan` azimuthal joint on Feetech STS3215 `ID = 7`, totaling **7 actuated joints per arm / 14 joints bimanual**).
 
 ---
 

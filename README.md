@@ -1,13 +1,13 @@
 # TaP-Coda — `manipulation` Branch
 
-Manipulation and ACT imitation-learning subproject for the dual 7-DOF Extended SO-101 arms of **Koda** (`household_bot` / `VLA_Bot`) using Feetech STS3215 servos (6 stock SO-101 joints + azimuthal `base_pan` ID 7). On the `main` branch these modules live under `manipulation/`.
+Manipulation and ACT imitation-learning subproject for the dual 6-DoF + gripper Extended SO-101 arms (14 actuated joints) of **Coda** (`household_bot` / `VLA_Bot`) using Feetech STS3215 servos (6 stock SO-101 joints + azimuthal `base_pan` ID 7). On the `main` branch these modules live under `manipulation/`.
 
 ## Contents
 
 | Directory | Python Package | Purpose |
 | :--- | :--- | :--- |
-| `lerobot_robot_vla_arms/` | `lerobot_robot_vla_arms` | LeRobot plugin for single and bimanual 7-DOF arms (`extended_so101_follower`, `extended_so101_leader`, `bi_extended_so101_follower`, `bi_extended_so101_leader`), step-by-step setup (`steps/`), udev rules, and calibration |
-| `can_grasp_dataset/` | `vla-can-grasp` | Grasping FSM and ACT inference (`arm_worker.py`, `infer_can_grasp.py`), calibrated arm configs (`arm_left.yaml` / `arm_right.yaml`), drop-off trajectories (`bin_*.json`, `sink_*.json`), dataset recording & assembly for `can`, `cup`, `bowl` |
+| `lerobot_robot_vla_arms/` | `lerobot_robot_vla_arms` | LeRobot plugin for single and bimanual 6-DoF + gripper arms (`extended_so101_follower`, `extended_so101_leader`, `bi_extended_so101_follower`, `bi_extended_so101_leader`), step-by-step setup (`steps/`), udev rules, and calibration |
+| `can_grasp_dataset/` | `vla-can-grasp` | Grasping FSM and ACT inference (`arm_worker.py`, `infer_can_grasp.py`), calibrated arm configs (`arm_left.yaml` / `arm_right.yaml`), drop-off trajectories (`bin_*.json`, `sink_*.json`), dataset recording & assembly for `can`, `cup`, `bowl` (579 curated episodes / 54,533 frames) |
 
 The ROS 2 `clean_kitchen_table` node (`main` / `ros2` branches) launches `can_grasp_dataset/scripts/arm_worker.py`, which imports `lerobot_robot_vla_arms`. Both packages must be installed in the same `lerobot` conda environment.
 

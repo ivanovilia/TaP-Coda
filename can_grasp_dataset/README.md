@@ -1,6 +1,6 @@
 # Single-Arm Object Grasp Dataset & ACT Inference (`can_grasp_dataset`)
 
-This module (`manipulation/can_grasp_dataset/`) provides dataset recording, session review, dataset assembly, and ACT policy inference for single-arm grasping of tabletop objects (**can**, **cup**, **bowl**) on the **Koda** (`VLA_Bot`) platform:
+This module (`manipulation/can_grasp_dataset/`) provides dataset recording, session review, dataset assembly, and ACT policy inference for single-arm grasping of tabletop objects (**can**, **cup**, **bowl**) on the **Coda** (`VLA_Bot`) platform (curated dataset: **579 episodes / 54,533 frames**, 61 validation episodes — 215 cans, 200 cups, 164 bowls; ResNet-18 ACT trained on RTX 3090 and run onboard at 30 Hz):
 
 - **Per-object presets (`--object can | cup | bowl`):** task prompts, gripper-opening checks, and session tags for an aluminum soda can (`can`), cup (`cup`), and bowl rim-grasp (`bowl`).
 - **Independent arm configs (`--arm left` / `--arm right`):** `config/arm_left.yaml` and `config/arm_right.yaml` store serial/camera paths, joint safety limits, gripper thresholds, named poses (`HOME`, `PICK_START`, `SCAN_WIDE`, `TRANSPORT_*`), and lift sign (`lift_sign`).
